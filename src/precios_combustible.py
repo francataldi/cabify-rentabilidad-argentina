@@ -3,10 +3,6 @@ from bs4 import BeautifulSoup
 
 
 def get_precios_combustible():
-    """
-    Obtiene precios de nafta super en CABA desde surtidores.com.ar
-    Retorna dict con 'nafta_super' y 'gnc' en ARS
-    """
     FALLBACK = {"nafta_super": 2034, "gnc": 540}
 
     try:
@@ -15,11 +11,7 @@ def get_precios_combustible():
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
             "Accept-Language": "es-AR,es;q=0.9",
         }
-        response = requests.get(
-            "https://www.surtidores.com.ar/precios/",
-            headers=headers,
-            timeout=15
-        )
+        response = requests.get("https://www.surtidores.com.ar/precios/", headers=headers, timeout=15)
         soup = BeautifulSoup(response.text, "html.parser")
 
         filas = soup.find_all("tr")

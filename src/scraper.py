@@ -23,6 +23,7 @@ MODELOS = {
     "peugeot/208": "Peugeot 208",
 }
 
+
 def scrape_modelo(page, slug, nombre, paginas=5):
     resultados = []
 
@@ -42,7 +43,7 @@ def scrape_modelo(page, slug, nombre, paginas=5):
                 try:
                     titulo_el = pub.query_selector("a.poly-component__title")
                     titulo = titulo_el.inner_text() if titulo_el else None
-                    
+
                     precio_el = pub.query_selector("span.andes-money-amount__fraction")
                     precio_txt = precio_el.inner_text() if precio_el else None
                     precio = float(precio_txt.replace(".", "").replace(",", ".")) if precio_txt else None
@@ -57,16 +58,8 @@ def scrape_modelo(page, slug, nombre, paginas=5):
                     ubicacion_el = pub.query_selector("span.poly-component__location")
                     ubicacion = ubicacion_el.inner_text().strip() if ubicacion_el else None
 
-                    resultados.append({
-                        "modelo": nombre,
-                        "titulo": titulo,
-                        "precio": precio,
-                        "moneda": moneda,
-                        "año": año,
-                        "km": km,
-                        "ubicacion": ubicacion
-                    })
-                except:
+                    resultados.append({"modelo": nombre, "titulo": titulo, "precio": precio, "moneda": moneda, "año": año, "km": km, "ubicacion": ubicacion})
+                except Exception:
                     continue
 
         except Exception as e:
@@ -81,10 +74,7 @@ def main():
     todos = []
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(
-            headless=False,
-            args=["--disable-blink-features=AutomationControlled"]
-        )
+        browser = p.chromium.launch(headless=False, args=["--disable-blink-features=AutomationControlled"])
         context = browser.new_context(
             user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
             viewport={"width": 1280, "height": 800},
