@@ -2,8 +2,9 @@
 .ipynb_checkpoints/
 *.ipynb_checkpoints
 
-# Data — nunca subir datos pesados
+# Datos: solo se versiona el dataset crudo canónico
 data/raw/*.csv
+!data/raw/precios_autos_raw.csv
 data/processed/*.csv
 
 # Entornos
@@ -17,4 +18,10 @@ __pycache__/
 # Modelos ML entrenados — se regeneran con notebooks/06
 models/*.joblib
 
+# Herramientas
+.vscode/
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
 .claude/
