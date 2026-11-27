@@ -1,0 +1,13 @@
+import requests
+from streamlit.testing.v1 import AppTest
+
+
+def sin_red(*args, **kwargs):
+    raise requests.ConnectionError("sin red en los tests")
+
+
+def test_el_dashboard_arranca_sin_errores_aunque_no_haya_red(monkeypatch):
+    monkeypatch.setattr(requests, "get", sin_red)
+    at = AppTest.from_file("../dashboard/app.py", default_timeout=120).run()
+    assert not at.exception
+    assert any("1,420" in c.value for c in at.caption)
