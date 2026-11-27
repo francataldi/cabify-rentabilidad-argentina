@@ -1,4 +1,6 @@
-# 🚗 Análisis de Rentabilidad de Vehículos para Cabify en Argentina ( EN DESARROLLO )
+# 🚗 Análisis de Rentabilidad de Vehículos para Cabify en Argentina
+
+[![tests](https://github.com/francataldi/cabify-rentabilidad-argentina/actions/workflows/tests.yml/badge.svg)](https://github.com/francataldi/cabify-rentabilidad-argentina/actions/workflows/tests.yml)
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
 ![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-red?logo=streamlit)
@@ -7,6 +9,7 @@
 ![Montecarlo](https://img.shields.io/badge/Simulación-Montecarlo-purple)
 ![ML](https://img.shields.io/badge/ML-Random_Forest-orange?logo=scikitlearn)
 ![Argentina](https://img.shields.io/badge/Mercado-Argentina-lightblue)
+![Licencia](https://img.shields.io/badge/Licencia-MIT-lightgrey)
 
 ## 🚀 Dashboard interactivo
 **[→ Ver dashboard en vivo](https://cabify-rentabilidad-argentina.streamlit.app)**
@@ -84,13 +87,31 @@ escenarios simulados** por modelo mediante Montecarlo.
 
 ---
 
+## 🧮 Supuestos del modelo económico
+
+Los valores por defecto de `src/modelo.py`. En el dashboard se pueden cambiar.
+
+| Variable | Valor | De dónde sale |
+|---|---|---|
+| Ingreso bruto | $2.000.000 ARS/mes | Relevamiento de iProfesional a más de 25 choferes activos (2025): jornada de 8 h, lunes a sábado |
+| Comisión de Cabify | 12,5% | Valor oficial de Cabify Argentina |
+| Kilómetros | 150 por día, 26 días por mes | Estimación para 8 h de trabajo en AMBA |
+| Nafta súper | $2.034 ARS/litro | Precio de AMBA; el dashboard lo actualiza si puede leerlo |
+| GNC | $500 ARS/m³, unos 10 m³ cada 100 km | Precio de AMBA y consumo equivalente aproximado |
+| Seguro todo riesgo | 1,2% mensual del valor del auto, con piso de $140.000 | Regla aproximada del mercado asegurador de AMBA |
+| Patente | 4,5% anual sobre el valor fiscal, que es ~80% del de mercado | Regla aproximada de AMBA |
+| Vida útil | 300.000 km | Kilometraje antes de renovar el auto |
+| Valor residual | 35% del precio de compra | Lo que conserva un auto con 300.000 km; la amortización solo cubre la pérdida de valor |
+| Mantenimiento | $80 a $120 ARS por km según el modelo | Cubiertas, frenos, aceite, service, embrague y distribución; los Peugeot y los turbo tienen repuestos más caros |
+| Tipo de cambio | dólar blue de dolarhoy.com, $1.420 si no se puede leer | Se lee al abrir el dashboard |
+
+---
+
 ## 📁 Estructura del proyecto
 
     cabify-rentabilidad-argentina/
-    ├── data/
-    │   ├── raw/                          # Datos crudos scrapeados
-    │   ├── processed/                    # Dataset canónico limpio
-    │   └── external/                     # Datos de fuentes externas
+    ├── data/raw/
+    │   └── precios_autos_raw.csv         # 3.780 publicaciones scrapeadas de MercadoLibre
     ├── notebooks/
     │   ├── 01_scraping.ipynb             # Scraping de MercadoLibre
     │   ├── 02_limpieza_EDA.ipynb         # Limpieza, filtro regulatorio y EDA
@@ -101,12 +122,17 @@ escenarios simulados** por modelo mediante Montecarlo.
     ├── src/
     │   ├── scraper.py                    # Spider de MercadoLibre
     │   ├── modelo.py                     # Modelo económico v2 (costos y rentabilidad)
-    │   └── precios_combustible.py        # Scraper de precios de nafta/GNC
-    ├── models/                           # Modelos ML entrenados (no versionados)
-    ├── reports/figures/                  # Gráficos generados
+    │   └── precios_combustible.py        # Precio de la nafta con valor de respaldo
     ├── dashboard/
-    │   └── app.py                        # App Streamlit
-    └── requirements.txt
+    │   ├── app.py                        # App Streamlit
+    │   ├── precios_autos_procesado.csv   # Dataset limpio que usa el dashboard
+    │   └── requirements.txt              # Lo que instala Streamlit Cloud
+    ├── tests/                            # Modelo económico y arranque del dashboard
+    ├── reports/figures/                  # Gráficos del README
+    ├── models/                           # Modelos ML entrenados (no versionados)
+    ├── ROADMAP.md                        # Fases del proyecto
+    ├── pyproject.toml                    # Configuración de pytest y ruff
+    └── requirements.txt                  # Entorno completo para los notebooks
 
 ---
 
@@ -141,7 +167,17 @@ jupyter lab
 
 # 5. Correr el dashboard
 streamlit run dashboard/app.py
+
+# 6. Correr los tests
+pip install pytest
+python -m pytest
 ```
+
+---
+
+## 📄 Licencia
+
+El código se puede usar libremente bajo la [licencia MIT](LICENSE).
 
 ---
 
