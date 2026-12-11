@@ -82,7 +82,7 @@ escenarios simulados** por modelo mediante Montecarlo.
 - **Fuente:** MercadoLibre Argentina — sección autos usados
 - **Período de scraping:** 1er mitad de 2026 (última actualización: julio 2026)
 - **Registros:** 3.780 publicaciones scrapeadas → **2.440 elegibles** tras filtro regulatorio (año ≥ 2016) y limpieza de outliers
-- **Modelos analizados:** 15 (se excluyó solo el VW Polo por quedar con pocas publicaciones elegibles post-filtro)
+- **Modelos analizados:** 15 (se excluyó el VW Polo: la mayoría de sus avisos son 0 km y casi no se usa como auto de aplicación)
 - **Tipo de cambio:** dólar blue scrapeado en tiempo real desde dolarhoy.com
 
 ---
@@ -121,16 +121,19 @@ Los valores por defecto de `src/modelo.py`. En el dashboard se pueden cambiar.
     │   └── 06_prediccion_precios.ipynb   # ML: predicción de precios y depreciación
     ├── src/
     │   ├── scraper.py                    # Spider de MercadoLibre
-    │   ├── modelo.py                     # Modelo económico v2 (costos y rentabilidad)
-    │   └── precios_combustible.py        # Precio de la nafta con valor de respaldo
+    │   ├── modelo.py                     # Modelo económico v2: parámetros, consumos, GNC y fórmula
+    │   ├── precios_combustible.py        # Precio de la nafta con valor de respaldo
+    │   └── tipo_cambio.py                # Dólar blue de dolarhoy con valor de respaldo
     ├── dashboard/
     │   ├── app.py                        # App Streamlit
     │   ├── precios_autos_procesado.csv   # Dataset limpio que usa el dashboard
     │   └── requirements.txt              # Lo que instala Streamlit Cloud
-    ├── tests/                            # Modelo económico y arranque del dashboard
+    ├── tests/                            # Modelo económico, tipo de cambio y arranque del dashboard
+    ├── docs/AUDITORIA.md                 # Revisión de diciembre 2026 y decisiones pendientes
     ├── reports/figures/                  # Gráficos del README
     ├── models/                           # Modelos ML entrenados (no versionados)
     ├── ROADMAP.md                        # Fases del proyecto
+    ├── correr_pipeline.bat               # Corre los notebooks 02 a 06 y los tests (Windows)
     ├── pyproject.toml                    # Configuración de pytest y ruff
     └── requirements.txt                  # Entorno completo para los notebooks
 
@@ -172,6 +175,9 @@ streamlit run dashboard/app.py
 pip install pytest
 python -m pytest
 ```
+
+En Windows, `correr_pipeline.bat` ejecuta los notebooks 02 a 06 en orden (incluye
+reentrenar el Random Forest) y después corre los tests.
 
 ---
 
