@@ -1,16 +1,18 @@
+import math
 import os
 import sys
 
 import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
 import pandas as pd
-import requests
 import streamlit as st
-from bs4 import BeautifulSoup
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from src.modelo import MANTENIMIENTO_POR_KM_ARS, PARAMETROS, calcular_rentabilidad
+from src.modelo import CONSUMO_L_100KM, MANTENIMIENTO_POR_KM_ARS, PARAMETROS, TIENE_GNC, calcular_rentabilidad
 from src.precios_combustible import get_precios_combustible
+from src.tipo_cambio import get_tipo_cambio
+
+RUTA_DATOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "precios_autos_procesado.csv")
 
 st.set_page_config(page_title="Cabify Rentabilidad Argentina", page_icon="🚗", layout="wide")
 
@@ -33,20 +35,11 @@ st.divider()
 
 
 @st.cache_data(ttl=3600)
-def get_tipo_cambio():
-    try:
-        url = "https://dolarhoy.com/"
-        headers = {"User-Agent": "Mozilla/5.0"}
-        response = requests.get(url, headers=headers, timeout=10)
-        soup = BeautifulSoup(response.text, "html.parser")
-        valores = soup.find_all("div", class_="val")
-        venta_blue = valores[5].text.strip().replace("$", "").replace(".", "").replace(",", ".")
-        return float(venta_blue)
-    except Exception:
-        return 1420.0
+def get_tipo_cambio_cached():
+    return get_tipo_cambio()
 
 
-TIPO_CAMBIO = get_tipo_cambio()
+TIPO_CAMBIO = get_tipo_cambio_cached()
 
 
 @st.cache_data(ttl=3600)
@@ -63,7 +56,7 @@ st.caption(f"💱 Dólar blue: ${TIPO_CAMBIO:,.0f} ARS | ⛽ Nafta Súper CABA: 
 
 @st.cache_data
 def cargar_datos():
-    return pd.read_csv("dashboard/precios_autos_procesado.csv")
+    return pd.read_csv(RUTA_DATOS)
 
 
 df = cargar_datos()
@@ -71,41 +64,8 @@ precio_mediano = df.groupby("modelo")["precio_usd"].median()
 km_mediano = df.groupby("modelo")["km_num"].median()
 año_mediano = df.groupby("modelo")["año"].median().astype(int)
 
-consumo_por_modelo = {
-    "Toyota Etios": 8.5,
-    "Toyota Corolla": 9.0,
-    "Toyota Yaris": 8.0,
-    "Chevrolet Prisma": 8.5,
-    "Chevrolet Onix Plus": 7.8,
-    "Renault Logan": 8.0,
-    "Nissan Versa": 9.0,
-    "VW Virtus": 8.5,
-    "VW Voyage": 9.5,
-    "VW Gol": 9.0,
-    "Ford Ka": 8.0,
-    "Ford Fiesta": 9.0,
-    "Fiat Siena": 9.5,
-    "Fiat Cronos": 8.4,
-    "Peugeot 208": 7.5,
-}
-
-tiene_gnc = {
-    "Toyota Etios": False,
-    "Toyota Corolla": False,
-    "Toyota Yaris": False,
-    "Chevrolet Prisma": True,
-    "Chevrolet Onix Plus": False,
-    "Renault Logan": True,
-    "Nissan Versa": False,
-    "VW Virtus": False,
-    "VW Voyage": True,
-    "VW Gol": True,
-    "Ford Ka": False,
-    "Ford Fiesta": False,
-    "Fiat Siena": True,
-    "Fiat Cronos": True,
-    "Peugeot 208": False,
-}
+consumo_por_modelo = CONSUMO_L_100KM
+tiene_gnc = TIENE_GNC
 
 st.sidebar.header("⚙️ Configurá tu escenario")
 
@@ -130,8 +90,14 @@ st.sidebar.caption("Precio del metro cúbico de GNC en tu zona.")
 precio_gnc = st.sidebar.slider("Precio GNC", min_value=150, max_value=1000, value=int(PRECIO_GNC_AUTO), step=10, format="$%d", label_visibility="collapsed")
 
 st.sidebar.markdown("**🛡️ Seguro mensual (ARS)**")
-st.sidebar.caption("Costo mensual del seguro todo riesgo para el auto. Varía según modelo, año y aseguradora.")
-seguro = st.sidebar.slider("Seguro mensual", min_value=80_000, max_value=800_000, value=180_000, step=10_000, format="$%d", label_visibility="collapsed")
+st.sidebar.caption(
+    "Por defecto el seguro todo riesgo se calcula según el valor de cada auto (1,2% mensual, con piso de $140.000), igual que en el análisis. "
+    "Si ya tenés una cotización, destildá la opción y cargala."
+)
+seguro_proporcional = st.sidebar.checkbox("Calcularlo según el valor de cada auto", value=True)
+seguro = None
+if not seguro_proporcional:
+    seguro = st.sidebar.slider("Seguro mensual", min_value=80_000, max_value=800_000, value=180_000, step=10_000, format="$%d", label_visibility="collapsed")
 
 st.sidebar.divider()
 st.sidebar.header("👤 Tu perfil")
@@ -150,7 +116,8 @@ p["ingreso_bruto_mensual_ars"] = ingreso_bruto
 p["km_diarios"] = km_diarios
 p["precio_nafta_ars_litro"] = precio_nafta
 p["precio_gnc_ars_m3"] = precio_gnc
-p["seguro_mensual_ars"] = seguro
+if seguro is not None:
+    p["seguro_mensual_ars"] = seguro
 
 resultados = []
 for modelo in consumo_por_modelo:
@@ -258,7 +225,7 @@ a estas características — de lo contrario la rentabilidad real va a diferir.
 tabla_perfil = pd.DataFrame(
     {
         "Modelo": list(consumo_por_modelo.keys()),
-        "Precio mediano (USD)": [f"${precio_mediano[m]:,.0f}" for m in consumo_por_modelo],
+        "Precio mediano (USD)": [precio_mediano[m] for m in consumo_por_modelo],
         "Año típico": [str(año_mediano[m]) for m in consumo_por_modelo],
         "Km típicos": [f"{km_mediano[m]:,.0f} km" for m in consumo_por_modelo],
         "GNC": ["✅" if tiene_gnc[m] else "❌" for m in consumo_por_modelo],
@@ -267,6 +234,7 @@ tabla_perfil = pd.DataFrame(
         ],
     }
 ).sort_values("Precio mediano (USD)")
+tabla_perfil["Precio mediano (USD)"] = tabla_perfil["Precio mediano (USD)"].map(lambda x: f"${x:,.0f}")
 
 st.dataframe(tabla_perfil, use_container_width=True, hide_index=True)
 
@@ -290,7 +258,10 @@ tabla = (
 )
 
 tabla["ganancia_neta_usd"] = tabla["ganancia_neta_usd"].apply(lambda x: f"${x:,.0f}" if x > 0 else f"❌ -${abs(x):,.0f}")
-tabla["payback_meses"] = tabla["payback_meses"].apply(lambda x: f"{x:.1f} meses" if x > 0 else "N/A")
+tabla["precio_compra_usd"] = tabla["precio_compra_usd"].map(lambda x: f"${x:,.0f}")
+tabla["payback_meses"] = tabla["payback_meses"].apply(lambda x: f"{x:.1f} meses" if math.isfinite(x) else "No se recupera")
+for col in ["costo_combustible_ars", "amortizacion_mensual_ars", "mantenimiento_mensual_ars"]:
+    tabla[col] = tabla[col].map(lambda x: f"${x:,.0f}")
 tabla.columns = ["Precio compra (USD)", "Ganancia/mes (USD)", "Payback", "Combustible (ARS)", "Amortización (ARS)", "Mantenimiento (ARS)", "GNC"]
 tabla["GNC"] = tabla["GNC"].map({True: "✅", False: "❌"})
 
