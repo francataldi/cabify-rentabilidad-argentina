@@ -8,7 +8,15 @@ import pandas as pd
 import streamlit as st
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from src.modelo import CONSUMO_L_100KM, MANTENIMIENTO_POR_KM_ARS, PARAMETROS, TIENE_GNC, calcular_rentabilidad
+from src.modelo import (
+    CONSUMO_L_100KM,
+    COSTO_EQUIPO_GNC_USD,
+    MANTENIMIENTO_POR_KM_ARS,
+    PARAMETROS,
+    TIENE_GNC,
+    años_de_habilitacion_restantes,
+    calcular_rentabilidad,
+)
 from src.precios_combustible import get_precios_combustible
 from src.tipo_cambio import get_tipo_cambio
 
@@ -63,6 +71,7 @@ df = cargar_datos()
 precio_mediano = df.groupby("modelo")["precio_usd"].median()
 km_mediano = df.groupby("modelo")["km_num"].median()
 año_mediano = df.groupby("modelo")["año"].median().astype(int)
+años_habilitacion = años_de_habilitacion_restantes(año_mediano)
 
 consumo_por_modelo = CONSUMO_L_100KM
 tiene_gnc = TIENE_GNC
@@ -99,6 +108,17 @@ seguro = None
 if not seguro_proporcional:
     seguro = st.sidebar.slider("Seguro mensual", min_value=80_000, max_value=800_000, value=180_000, step=10_000, format="$%d", label_visibility="collapsed")
 
+st.sidebar.markdown("**🔧 GNC**")
+st.sidebar.caption(
+    "Por defecto solo los modelos que suelen venir con GNC lo usan. "
+    f"Tildalo para instalarle el equipo a todos los demás (suma USD {COSTO_EQUIPO_GNC_USD:,} al precio)."
+)
+instalar_gnc = st.sidebar.checkbox("Instalarle GNC a todos", value=False)
+
+st.sidebar.markdown("**📅 Antigüedad máxima**")
+st.sidebar.caption("Cabify acepta autos de hasta 10 años. Un auto que queda afuera antes de recuperar lo que pagaste no conviene, aunque gane bien por mes.")
+solo_recuperan = st.sidebar.checkbox("Rankear solo los que recuperan la inversión a tiempo", value=True)
+
 st.sidebar.divider()
 st.sidebar.header("👤 Tu perfil")
 
@@ -119,21 +139,26 @@ p["precio_gnc_ars_m3"] = precio_gnc
 if seguro is not None:
     p["seguro_mensual_ars"] = seguro
 
+usa_gnc = {m: tiene_gnc[m] or instalar_gnc for m in consumo_por_modelo}
+precio_compra = {m: precio_mediano[m] + (COSTO_EQUIPO_GNC_USD if usa_gnc[m] and not tiene_gnc[m] else 0) for m in consumo_por_modelo}
+
 resultados = []
 for modelo in consumo_por_modelo:
     r = calcular_rentabilidad(
-        precio_compra_usd=precio_mediano[modelo],
+        precio_compra_usd=precio_compra[modelo],
         consumo_l_100km=consumo_por_modelo[modelo],
-        tiene_gnc=tiene_gnc[modelo],
+        tiene_gnc=usa_gnc[modelo],
         tipo_cambio=TIPO_CAMBIO,
         costo_mantenimiento_km=MANTENIMIENTO_POR_KM_ARS[modelo],
         parametros=p,
     )
     r["modelo"] = modelo
-    r["tiene_gnc"] = tiene_gnc[modelo]
+    r["tiene_gnc"] = usa_gnc[modelo]
+    r["años_habilitacion"] = int(años_habilitacion[modelo])
     resultados.append(r)
 
 df_res = pd.DataFrame(resultados).set_index("modelo")
+df_res["recupera_a_tiempo"] = df_res["payback_meses"] <= df_res["años_habilitacion"] * 12
 
 hay_ganancia_positiva = (df_res["ganancia_neta_usd"] > 0).any()
 
@@ -152,22 +177,29 @@ def minmax(serie):
 
 
 df_pos = df_res[df_res["ganancia_neta_usd"] > 0].copy()
+if solo_recuperan:
+    a_tiempo = df_pos[df_pos["recupera_a_tiempo"]]
+    if a_tiempo.empty:
+        st.warning(
+            "Con estos parámetros ningún auto recupera la inversión antes de quedar fuera de Cabify. Muestro el ranking de todos los que dan ganancia."
+        )
+    else:
+        df_pos = a_tiempo.copy()
 
 scores = pd.DataFrame(index=df_pos.index)
 scores["rentabilidad"] = minmax(df_pos["ganancia_neta_usd"])
 scores["accesibilidad"] = minmax(-df_pos["precio_compra_usd"])
-scores["payback"] = minmax(-df_pos["payback_meses"])
+scores["rendimiento"] = minmax(df_pos["ganancia_neta_usd"] / df_pos["precio_compra_usd"])
+scores["habilitacion"] = minmax(df_pos["años_habilitacion"])
 
 pesos_perfil = {
-    "Maximizador 💰": {"rentabilidad": 0.60, "accesibilidad": 0.10, "payback": 0.30},
-    "Conservador 🛡️": {"rentabilidad": 0.30, "accesibilidad": 0.30, "payback": 0.40},
-    "Capital limitado 💵": {"rentabilidad": 0.20, "accesibilidad": 0.40, "payback": 0.40},
+    "Maximizador 💰": {"rentabilidad": 0.50, "accesibilidad": 0.05, "rendimiento": 0.25, "habilitacion": 0.20},
+    "Conservador 🛡️": {"rentabilidad": 0.25, "accesibilidad": 0.20, "rendimiento": 0.30, "habilitacion": 0.25},
+    "Capital limitado 💵": {"rentabilidad": 0.15, "accesibilidad": 0.40, "rendimiento": 0.30, "habilitacion": 0.15},
 }
 
 pesos = pesos_perfil[perfil]
-df_pos["score_perfil"] = (
-    scores["rentabilidad"] * pesos["rentabilidad"] + scores["accesibilidad"] * pesos["accesibilidad"] + scores["payback"] * pesos["payback"]
-)
+df_pos["score_perfil"] = sum(scores[dim] * peso for dim, peso in pesos.items())
 
 st.subheader("📊 Resultados para tu escenario")
 
@@ -187,7 +219,7 @@ patch_nafta = mpatches.Patch(color="#3498db", label="Nafta")
 with col_izq:
     st.subheader("Ranking por tu perfil (score 0-100)")
     df_plot = df_pos.sort_values("score_perfil", ascending=True)
-    colores = ["#2ecc71" if tiene_gnc[m] else "#3498db" for m in df_plot.index]
+    colores = ["#2ecc71" if usa_gnc[m] else "#3498db" for m in df_plot.index]
 
     fig, ax = plt.subplots(figsize=(8, 6))
     ax.barh(df_plot.index, df_plot["score_perfil"], color=colores)
@@ -202,7 +234,7 @@ with col_izq:
 with col_der:
     st.subheader("Ganancia neta mensual (USD)")
     df_plot2 = df_pos.sort_values("ganancia_neta_usd", ascending=True)
-    colores2 = ["#2ecc71" if tiene_gnc[m] else "#3498db" for m in df_plot2.index]
+    colores2 = ["#2ecc71" if usa_gnc[m] else "#3498db" for m in df_plot2.index]
 
     fig2, ax2 = plt.subplots(figsize=(8, 6))
     ax2.barh(df_plot2.index, df_plot2["ganancia_neta_usd"], color=colores2)
@@ -229,6 +261,7 @@ tabla_perfil = pd.DataFrame(
         "Año típico": [str(año_mediano[m]) for m in consumo_por_modelo],
         "Km típicos": [f"{km_mediano[m]:,.0f} km" for m in consumo_por_modelo],
         "GNC": ["✅" if tiene_gnc[m] else "❌" for m in consumo_por_modelo],
+        "Años que le quedan en Cabify": [int(años_habilitacion[m]) for m in consumo_por_modelo],
         "Ganancia/mes (USD)": [
             f"${df_res.loc[m, 'ganancia_neta_usd']:,.0f}" if df_res.loc[m, "ganancia_neta_usd"] > 0 else "❌ Negativa" for m in consumo_por_modelo
         ],
@@ -247,6 +280,8 @@ tabla = (
             "precio_compra_usd",
             "ganancia_neta_usd",
             "payback_meses",
+            "años_habilitacion",
+            "recupera_a_tiempo",
             "costo_combustible_ars",
             "amortizacion_mensual_ars",
             "mantenimiento_mensual_ars",
@@ -262,7 +297,18 @@ tabla["precio_compra_usd"] = tabla["precio_compra_usd"].map(lambda x: f"${x:,.0f
 tabla["payback_meses"] = tabla["payback_meses"].apply(lambda x: f"{x:.1f} meses" if math.isfinite(x) else "No se recupera")
 for col in ["costo_combustible_ars", "amortizacion_mensual_ars", "mantenimiento_mensual_ars"]:
     tabla[col] = tabla[col].map(lambda x: f"${x:,.0f}")
-tabla.columns = ["Precio compra (USD)", "Ganancia/mes (USD)", "Payback", "Combustible (ARS)", "Amortización (ARS)", "Mantenimiento (ARS)", "GNC"]
+tabla["recupera_a_tiempo"] = tabla["recupera_a_tiempo"].map({True: "✅", False: "❌"})
+tabla.columns = [
+    "Precio compra (USD)",
+    "Ganancia/mes (USD)",
+    "Payback",
+    "Años en Cabify",
+    "¿Recupera a tiempo?",
+    "Combustible (ARS)",
+    "Amortización (ARS)",
+    "Mantenimiento (ARS)",
+    "GNC",
+]
 tabla["GNC"] = tabla["GNC"].map({True: "✅", False: "❌"})
 
 st.dataframe(tabla, use_container_width=True)

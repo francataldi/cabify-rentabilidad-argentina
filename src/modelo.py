@@ -1,5 +1,9 @@
 import numpy as np
 
+AÑO_DE_LOS_DATOS = 2026
+ANTIGUEDAD_MAXIMA_CABIFY = 10
+COSTO_EQUIPO_GNC_USD = 1_200
+
 PARAMETROS = {
     "ingreso_bruto_mensual_ars": 2_000_000,
     "comision_cabify": 0.125,
@@ -71,6 +75,10 @@ TIENE_GNC = {
     "Fiat Cronos": True,
     "Peugeot 208": False,
 }
+
+
+def años_de_habilitacion_restantes(año, año_actual=AÑO_DE_LOS_DATOS, antiguedad_maxima=ANTIGUEDAD_MAXIMA_CABIFY):
+    return np.maximum(año + antiguedad_maxima - año_actual, 0)
 
 
 def _escalar_si_corresponde(valor):

@@ -3,7 +3,7 @@ import math
 import numpy as np
 import pytest
 
-from src.modelo import CONSUMO_L_100KM, MANTENIMIENTO_POR_KM_ARS, PARAMETROS, TIENE_GNC, calcular_rentabilidad
+from src.modelo import CONSUMO_L_100KM, MANTENIMIENTO_POR_KM_ARS, PARAMETROS, TIENE_GNC, años_de_habilitacion_restantes, calcular_rentabilidad
 
 TC = 1420.0
 
@@ -85,3 +85,10 @@ def test_con_arrays_el_payback_es_infinito_donde_se_pierde_plata():
     r = calcular_rentabilidad(9000, 8.0, True, TC, 80, escenarios)
     assert math.isinf(r["payback_meses"][0])
     assert math.isfinite(r["payback_meses"][1])
+
+
+def test_años_de_habilitacion_cuenta_hasta_los_10_años_y_no_baja_de_cero():
+    assert años_de_habilitacion_restantes(2020, año_actual=2026) == 4
+    assert años_de_habilitacion_restantes(2016, año_actual=2026) == 0
+    assert años_de_habilitacion_restantes(2010, año_actual=2026) == 0
+    assert list(años_de_habilitacion_restantes(np.array([2018, 2025]), año_actual=2026)) == [2, 9]
