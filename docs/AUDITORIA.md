@@ -3,9 +3,10 @@
 Revisión completa del pipeline (scraping → limpieza → modelo de costos → Montecarlo →
 scoring → Random Forest → dashboard). Separo dos cosas:
 
-1. **Lo que ya cambié en el código** sin mover ningún resultado.
-2. **Lo que conviene decidir**, porque sí cambia los rankings. Cada punto trae el
-   impacto medido con el modelo actual (tipo de cambio $1.420, mediana por modelo).
+1. **Lo que cambié en el código** sin mover ningún resultado.
+2. **Lo que cambia los rankings.** Cada punto trae el diagnóstico y el impacto que
+   medí al principio de la revisión (tipo de cambio $1.420, mediana por modelo), y
+   al final de cada uno, qué hice.
 
 ---
 
@@ -15,7 +16,7 @@ scoring → Random Forest → dashboard). Separo dos cosas:
 |---|---|
 | `src/modelo.py` tiene ahora `CONSUMO_L_100KM` y `TIENE_GNC`, y `calcular_rentabilidad` acepta arrays | Los diccionarios estaban copiados en 4 lugares (notebooks 03, 04, 05 y dashboard) y la fórmula reescrita en 3. Ahora hay una sola fuente de verdad. |
 | Montecarlo (04) y scoring (05) llaman a `calcular_rentabilidad` | Verifiqué que con semilla 42 la simulación da exactamente lo mismo (diferencia máxima 7e-13 USD). |
-| `src/tipo_cambio.py` con `get_tipo_cambio()` | Antes había 4 copias del scraping de dolarhoy, y en los notebooks sin manejo de errores: si la página cambiaba, se rompía todo. Ahora cae a un valor de respaldo ($1.420) y avisa. |
+| `src/tipo_cambio.py` con `get_tipo_cambio()` | Antes había 4 copias del scraping de dolarhoy, y en los notebooks sin manejo de errores: si la página cambiaba, se rompía todo. Ahora cae a un valor de respaldo ($1.500) y avisa. |
 | El notebook 02 guarda también `dashboard/precios_autos_procesado.csv` | La copia del dashboard se hacía a mano y estaba desactualizada (le faltaba la columna `tiene_gnc_titulo`). |
 | Dashboard: seguro proporcional por defecto | El slider fijaba $180.000 para todos los autos, distinto del modelo del análisis (1,2% del valor con piso). Ahora es igual al análisis y se puede pisar a mano. |
 | Dashboard: GNC de respaldo $500 | Coincide con `PARAMETROS` y el README (antes era $540). |
@@ -29,7 +30,7 @@ scoring → Random Forest → dashboard). Separo dos cosas:
 
 ---
 
-## 2. Decisiones pendientes (cambian resultados)
+## 2. Cambios que mueven resultados
 
 ### 2.1 Duplicados y anticipos de plan de ahorro
 
@@ -52,6 +53,9 @@ df = df[~((df["km_num"] == 0) & (relativo < 0.5))]
 Onix Plus sube de 129 a 145. Es higiene, pero un reclutador que abra el CSV va a
 ver los anticipos.
 
+**Hecho.** El notebook 02 saca 125 duplicados y 24 anticipos (23 Cronos y 1 Polo)
+antes del filtro de año. Quedan 2.319 publicaciones elegibles.
+
 ### 2.2 El Fiat Siena gana, pero no se puede usar mucho tiempo
 
 Con la regla del propio proyecto (antigüedad máxima de 10 años), **los 59 Siena son
@@ -72,6 +76,12 @@ El Siena desaparece y Voyage y Gol quedan arriba con muy pocos avisos. La
 recomendación honesta pasa a ser **Prisma o Logan**. Propongo filtrar por año ≥ 2019
 o, mejor, agregar "años de habilitación restantes" como dimensión del scoring.
 
+**Hecho.** `src/modelo.py` calcula los años de habilitación que le quedan a cada
+auto (año + 10 − 2026). Los notebooks 03 y 05 y el dashboard marcan si el auto
+recupera la inversión antes de quedar afuera, y el ranking solo incluye a los que
+sí: **Chevrolet Prisma, VW Gol, Renault Logan y Fiat Cronos**. Los años de
+habilitación también son una dimensión del scoring.
+
 ### 2.3 El "hallazgo" GNC vs nafta es en parte un supuesto
 
 `TIENE_GNC` es binario por modelo, y solo 5 de 2.440 títulos mencionan GNC. Pero a
@@ -90,6 +100,9 @@ compra**; el GNC es una decisión del conductor, no una propiedad del modelo.
 Propuesta: agregar un toggle "instalar GNC (USD 1.200)" en el dashboard y contar
 esto en el README como hallazgo.
 
+**Hecho.** El dashboard tiene la opción "Instalarle GNC a todos", que suma USD 1.200
+al precio de los autos que no lo traen. El README lo menciona.
+
 ### 2.4 El score de payback del notebook 05 no discrimina
 
 El Onix Plus tiene P50 de USD 1,2 por mes, así que su payback da 14.745 meses. Como
@@ -100,13 +113,17 @@ el auto con peor payback estira la escala y comprime al resto.
 Propuesta: usar **rendimiento mensual = P50 / precio** (que es 1 / payback, pero no
 explota) o recortar el payback a, por ejemplo, 120 meses antes de normalizar.
 
+**Hecho.** El notebook 05 y el dashboard usan el rendimiento (ganancia / precio) en
+lugar del payback.
+
 ### 2.5 Montecarlo
 
 - Las variables se sortean independientes y el dólar es normal con desvío $150 (ver
   la celda de limitaciones del notebook 04).
 - El notebook 04 usa dólar fijo de $1.420 y el 05 usa el del día, así que los P50
-  de uno y otro no coinciden. Propuesta: que ambos usen el mismo valor (el del día,
-  guardado una vez en el notebook 02).
+  de uno y otro no coinciden. **Hecho:** todos los notebooks usan
+  `TIPO_CAMBIO_REFERENCIA` = $1.500, el blue con el que se armó el dataset. Así dan
+  siempre lo mismo. El dashboard sigue usando el del día.
 - Mejora de fondo: sortear nafta, GNC, ingreso y dólar **correlacionados**
   (descomposición de Cholesky) y agregar saltos de devaluación con una probabilidad
   mensual chica.
@@ -123,6 +140,12 @@ Propuesta: proyectar con kilometraje (sumar ~47.000 km por año de trabajo) en v
 de restar años, o entrenar con todos los años (sin el filtro ≥ 2016) solo para este
 modelo. Esto implica reentrenar, así que lo dejo para correr con el `.bat`.
 
+**Hecho en el código, falta correrlo.** El notebook 02 guarda
+`precios_autos_todos_los_anios.csv` (sin el filtro de año) y el 06 entrena con eso
+un segundo Random Forest solo para la depreciación. También marca qué autos siguen
+habilitados dentro de 3 años. Los textos con porcentajes se actualizan después de
+correr `correr_pipeline.bat`.
+
 ### 2.7 Scraper
 
 - Toma las primeras 240 publicaciones por relevancia de MercadoLibre, no una
@@ -130,6 +153,8 @@ modelo. Esto implica reentrenar, así que lo dejo para correr con el `.bat`.
   sobrerrepresentados.
 - No guarda el ID ni la URL del aviso, así que no se pueden deduplicar
   publicaciones repetidas con distinto título. Propuesta: guardar `id` y `url`.
+  **Hecho:** el scraper guarda `id_publicacion` y `url`, y el notebook 02 deduplica
+  por `id_publicacion` cuando la columna existe (el CSV crudo actual no la tiene).
 
 ### 2.8 VW Polo
 
@@ -139,9 +164,10 @@ falta de datos. Ya corregí el texto; queda decidir si se suma o no.
 
 ---
 
-## 3. Orden sugerido
+## 3. Qué falta
 
-1. Decidir 2.1 y 2.2 (cambian el mensaje principal del proyecto).
-2. Corregir 2.4 (score de payback) y unificar el dólar de 04 y 05.
-3. Correr `correr_pipeline.bat` para regenerar todo, incluido el Random Forest.
-4. Después, 2.3 (toggle GNC) y 2.6 (depreciación) como mejoras visibles.
+1. Correr `correr_pipeline.bat` para regenerar los notebooks, incluido el Random
+   Forest del 06, y actualizar los textos del 06 con las métricas nuevas.
+2. Decidir si se suma el VW Polo (2.8).
+3. Montecarlo con variables correlacionadas y saltos de devaluación (2.5).
+4. Volver a scrapear con el scraper nuevo para tener `id_publicacion` y `url`.

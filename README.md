@@ -20,13 +20,13 @@ Configurá tu escenario (km diarios, precio de nafta, GNC, seguro) y obtené un 
 
 ## 🏆 Hallazgos principales
 
-- **El Fiat Siena con GNC es el auto más rentable** para trabajar en Cabify en AMBA, con una ganancia neta de ~$626 USD/mes y un payback de ~14 meses. Combina el precio de entrada más bajo del análisis (~$8.650 USD), GNC y el mantenimiento más barato (80 ARS/km).
-- **El filtro regulatorio cambió el ranking:** Cabify/GCBA exigen antigüedad máxima de 10 años (año ≥ 2016). El ranking anterior estaba dominado por autos que **no podían trabajar en la plataforma** — el VW Gol, líder pre-filtro, quedó con solo 12 publicaciones elegibles y cayó al 4° puesto.
-- **El GNC pasó de ventaja a condición de viabilidad:** los autos a GNC gastan ~$195.000 ARS/mes en combustible contra $595.000-714.000 de los de nafta. Los 6 primeros puestos son todos GNC; en la simulación de Montecarlo, varios autos a nafta (Versa, 208, Yaris, Corolla) tienen ganancia mediana **negativa** — pierden plata en el escenario típico.
+- **Solo cuatro autos recuperan la inversión antes de quedar fuera de Cabify:** Chevrolet Prisma, VW Gol, Renault Logan y Fiat Cronos, los cuatro con GNC. El **VW Gol** y el **Chevrolet Prisma** son los más robustos: ganan ~$561 y ~$570 USD/mes, cuestan ~$11.400 y ~$9.900 USD y recuperan lo invertido en menos de dos años.
+- **El auto que más gana por mes ya no puede trabajar:** el Fiat Siena con GNC gana ~$626 USD/mes y es el más barato (~$8.650 USD), pero su año mediano es 2016 y Cabify/GCBA exigen antigüedad máxima de 10 años. Al sumar los años de habilitación que le quedan a cada auto, el Siena y el VW Voyage salen del ranking: un auto barato porque es viejo puede no tener tiempo de devolver lo que costó.
+- **El GNC pasó de ventaja a condición de viabilidad:** los autos a GNC gastan ~$195.000 ARS/mes en combustible contra $595.000-714.000 de los de nafta. Los 6 primeros puestos son todos GNC; en la simulación de Montecarlo, cinco autos a nafta (Virtus, Versa, 208, Yaris, Corolla) tienen ganancia mediana **negativa**: pierden plata en el escenario típico. Ojo: el GNC es una decisión del conductor, no del modelo de auto. En el dashboard se puede simular instalarle un equipo (USD 1.200) a cualquiera.
 - **El mantenimiento es el costo silencioso:** prorratear cubiertas, frenos y service cuesta $312.000-468.000 ARS/mes según el modelo. Incorporarlo (modelo económico v2, junto con valor residual y seguro/patente proporcionales al valor del auto) bajó la ganancia promedio del análisis ~48%.
-- **El ingreso bruto mensual sigue siendo la variable de mayor impacto** en la sensibilidad (±$246 USD ante ±20%), por encima del tipo de cambio (-$146/+$199) y los km diarios (±$86): el conductor controla su rentabilidad más con sus horas de trabajo que con los costos del auto.
-- **Modelo ML de precios (Random Forest):** predice el precio de mercado con R² 0,87 y MAE ~$1.455 USD, superando a la regresión lineal baseline (R² 0,84, MAE $1.682). Año y km explican >75% de la importancia. La proyección de depreciación a 3 años/+100.000 km muestra que los autos ya depreciados (Voyage, Prisma, Siena: 13-17%) retienen mejor su valor que los de gama media (Versa: 32%) — el Fiat Siena gana por ambas puntas: máxima ganancia operativa y depreciación baja.
-- **El Toyota Corolla es el peor negocio del análisis:** su precio de entrada (~$22.600 USD) genera amortización, seguro y patente imposibles de cubrir — opera a pérdida (-$151 USD/mes) y además se deprecia ~$5.000 USD en 3 años.
+- **El ingreso bruto mensual sigue siendo la variable de mayor impacto** en la sensibilidad (±$233 USD ante ±20%), por encima del tipo de cambio (-$138/+$194) y los km diarios (±$82): el conductor controla su rentabilidad más con sus horas de trabajo que con los costos del auto.
+- **Modelo ML de precios (Random Forest):** predice el precio de mercado con R² 0,87 y MAE ~$1.455 USD, superando a la regresión lineal baseline (R² 0,84, MAE $1.682). Año y km explican >75% de la importancia. La depreciación a 3 años/+100.000 km se proyecta con un segundo modelo entrenado con autos de todos los años, para no extrapolar fuera de lo que vio (métricas de la versión anterior del dataset; se actualizan al reentrenar).
+- **El Toyota Corolla es el peor negocio del análisis:** su precio de entrada (~$22.600 USD) genera amortización, seguro y patente imposibles de cubrir — opera a pérdida (-$151 USD/mes) y, como es el más caro, es el que más dólares tiene para perder en depreciación.
 
 ---
 
@@ -55,7 +55,7 @@ macroeconómicos. Incluye una capa de Machine Learning que predice precios de
 mercado, detecta oportunidades de compra y proyecta depreciación.
 
 El análisis cubre **15 modelos de autos** elegibles para Cabify (año ≥ 2016),
-**2.440 publicaciones reales de MercadoLibre** post-limpieza y **10.000
+**2.319 publicaciones reales de MercadoLibre** post-limpieza y **10.000
 escenarios simulados** por modelo mediante Montecarlo.
 
 ---
@@ -65,8 +65,8 @@ escenarios simulados** por modelo mediante Montecarlo.
 | Fase | Descripción | Herramientas |
 |---|---|---|
 | 1. Scraping | Recolección de precios de MercadoLibre (3.780 registros) | Playwright, BeautifulSoup |
-| 2. Limpieza | Normalización de monedas, outliers con IQR, tipo de cambio en tiempo real | pandas, dolarhoy.com |
-| 3. Filtro regulatorio | Solo autos elegibles para Cabify: año ≥ 2016 (antigüedad máx. 10 años GCBA) | pandas |
+| 2. Limpieza | Normalización de monedas, duplicados y anticipos de planes de ahorro, outliers con IQR | pandas |
+| 3. Filtro regulatorio | Solo autos elegibles para Cabify: año ≥ 2016 (antigüedad máx. 10 años GCBA), y años de habilitación que le quedan a cada auto | pandas |
 | 4. EDA | Análisis exploratorio de precios y km por modelo, validación del supuesto GNC | matplotlib, seaborn |
 | 5. Modelo de costos v2 | TCO mensual: combustible, amortización con valor residual, mantenimiento por km, seguro y patente proporcionales al valor | Python |
 | 6. Montecarlo | 10.000 escenarios por modelo con variables inciertas | NumPy |
@@ -81,9 +81,9 @@ escenarios simulados** por modelo mediante Montecarlo.
 
 - **Fuente:** MercadoLibre Argentina — sección autos usados
 - **Período de scraping:** 1er mitad de 2026 (última actualización: julio 2026)
-- **Registros:** 3.780 publicaciones scrapeadas → **2.440 elegibles** tras filtro regulatorio (año ≥ 2016) y limpieza de outliers
+- **Registros:** 3.780 publicaciones scrapeadas → **2.319 elegibles** tras sacar duplicados y anticipos de planes de ahorro, filtro regulatorio (año ≥ 2016) y limpieza de outliers
 - **Modelos analizados:** 15 (se excluyó el VW Polo: la mayoría de sus avisos son 0 km y casi no se usa como auto de aplicación)
-- **Tipo de cambio:** dólar blue scrapeado en tiempo real desde dolarhoy.com
+- **Tipo de cambio:** $1.500 ARS/USD fijo en los notebooks (el blue con el que se armó el dataset); el dashboard usa el blue del día de dolarhoy.com
 
 ---
 
@@ -103,7 +103,7 @@ Los valores por defecto de `src/modelo.py`. En el dashboard se pueden cambiar.
 | Vida útil | 300.000 km | Kilometraje antes de renovar el auto |
 | Valor residual | 35% del precio de compra | Lo que conserva un auto con 300.000 km; la amortización solo cubre la pérdida de valor |
 | Mantenimiento | $80 a $120 ARS por km según el modelo | Cubiertas, frenos, aceite, service, embrague y distribución; los Peugeot y los turbo tienen repuestos más caros |
-| Tipo de cambio | dólar blue de dolarhoy.com, $1.420 si no se puede leer | Se lee al abrir el dashboard |
+| Tipo de cambio | $1.500 ARS/USD fijo en los notebooks; en el dashboard, el dólar blue del día de dolarhoy.com | Es el blue con el que se armó el dataset. Fijarlo hace que los notebooks den siempre lo mismo |
 
 ---
 
@@ -128,7 +128,7 @@ Los valores por defecto de `src/modelo.py`. En el dashboard se pueden cambiar.
     │   ├── app.py                        # App Streamlit
     │   ├── precios_autos_procesado.csv   # Dataset limpio que usa el dashboard
     │   └── requirements.txt              # Lo que instala Streamlit Cloud
-    ├── tests/                            # Modelo económico, tipo de cambio y arranque del dashboard
+    ├── tests/                            # Modelo económico, tipo de cambio, scraper y arranque del dashboard
     ├── docs/AUDITORIA.md                 # Revisión de diciembre 2026 y decisiones pendientes
     ├── reports/figures/                  # Gráficos del README
     ├── models/                           # Modelos ML entrenados (no versionados)
