@@ -1,11 +1,11 @@
 import requests
 from bs4 import BeautifulSoup
 
-TIPO_CAMBIO_RESPALDO = 1420.0
+TIPO_CAMBIO_REFERENCIA = 1500.0
 RANGO_PLAUSIBLE = (100.0, 100_000.0)
 
 
-def get_tipo_cambio(respaldo=TIPO_CAMBIO_RESPALDO):
+def get_tipo_cambio(respaldo=TIPO_CAMBIO_REFERENCIA):
     try:
         response = requests.get("https://dolarhoy.com/", headers={"User-Agent": "Mozilla/5.0"}, timeout=10)
         soup = BeautifulSoup(response.text, "html.parser")

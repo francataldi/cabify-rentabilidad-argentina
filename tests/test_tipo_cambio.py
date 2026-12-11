@@ -1,7 +1,7 @@
 import requests
 
 from src import tipo_cambio
-from src.tipo_cambio import TIPO_CAMBIO_RESPALDO, get_tipo_cambio
+from src.tipo_cambio import TIPO_CAMBIO_REFERENCIA, get_tipo_cambio
 
 
 class RespuestaFalsa:
@@ -14,7 +14,7 @@ def test_sin_red_usa_el_respaldo(monkeypatch):
         raise requests.ConnectionError("sin red en los tests")
 
     monkeypatch.setattr(tipo_cambio.requests, "get", sin_red)
-    assert get_tipo_cambio() == TIPO_CAMBIO_RESPALDO
+    assert get_tipo_cambio() == TIPO_CAMBIO_REFERENCIA
 
 
 def test_lee_el_blue_con_formato_argentino(monkeypatch):
@@ -24,4 +24,4 @@ def test_lee_el_blue_con_formato_argentino(monkeypatch):
 
 def test_un_valor_absurdo_cae_al_respaldo(monkeypatch):
     monkeypatch.setattr(tipo_cambio.requests, "get", lambda *a, **k: RespuestaFalsa("3"))
-    assert get_tipo_cambio() == TIPO_CAMBIO_RESPALDO
+    assert get_tipo_cambio() == TIPO_CAMBIO_REFERENCIA
