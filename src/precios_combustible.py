@@ -3,7 +3,7 @@ from bs4 import BeautifulSoup
 
 
 def get_precios_combustible():
-    FALLBACK = {"nafta_super": 2034, "gnc": 540}
+    FALLBACK = {"nafta_super": 2034, "gnc": 500}
 
     try:
         headers = {

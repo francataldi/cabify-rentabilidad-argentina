@@ -1,4 +1,5 @@
 import random
+import re
 import time
 
 import pandas as pd
@@ -24,6 +25,13 @@ MODELOS = {
 }
 
 
+def id_desde_url(url):
+    if not url:
+        return None
+    encontrado = re.search(r"MLA-?(\d+)", url)
+    return f"MLA{encontrado.group(1)}" if encontrado else None
+
+
 def scrape_modelo(page, slug, nombre, paginas=5):
     resultados = []
 
@@ -43,6 +51,7 @@ def scrape_modelo(page, slug, nombre, paginas=5):
                 try:
                     titulo_el = pub.query_selector("a.poly-component__title")
                     titulo = titulo_el.inner_text() if titulo_el else None
+                    url_pub = titulo_el.get_attribute("href") if titulo_el else None
 
                     precio_el = pub.query_selector("span.andes-money-amount__fraction")
                     precio_txt = precio_el.inner_text() if precio_el else None
@@ -58,7 +67,10 @@ def scrape_modelo(page, slug, nombre, paginas=5):
                     ubicacion_el = pub.query_selector("span.poly-component__location")
                     ubicacion = ubicacion_el.inner_text().strip() if ubicacion_el else None
 
-                    resultados.append({"modelo": nombre, "titulo": titulo, "precio": precio, "moneda": moneda, "año": año, "km": km, "ubicacion": ubicacion})
+                    resultados.append({
+                        "modelo": nombre, "titulo": titulo, "precio": precio, "moneda": moneda, "año": año, "km": km, "ubicacion": ubicacion,
+                        "id_publicacion": id_desde_url(url_pub), "url": url_pub,
+                    })
                 except Exception:
                     continue
 
