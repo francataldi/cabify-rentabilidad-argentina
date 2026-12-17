@@ -26,7 +26,7 @@ st.set_page_config(page_title="Cabify Rentabilidad Argentina", page_icon="🚗",
 
 st.title("🚗 ¿Qué auto es más rentable para Cabify en Argentina?")
 st.markdown("""
-Analizá la rentabilidad de 15 modelos de autos usados para trabajar en Cabify en AMBA.
+Analizá la rentabilidad de 16 modelos de autos usados para trabajar en Cabify en AMBA.
 Ajustá los parámetros según tu situación y obtené un ranking personalizado.
 """)
 

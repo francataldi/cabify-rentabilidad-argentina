@@ -162,12 +162,16 @@ Se excluyó, pero tiene ~240 avisos (161 en 0 km, igual que el Cronos). La exclu
 es razonable por criterio (casi no se usa en apps), pero el README decía que era por
 falta de datos. Ya corregí el texto; queda decidir si se suma o no.
 
+**Hecho (diciembre 2026):** se sumó. Con 215 publicaciones elegibles gana ~$99 USD/mes,
+tardaría 177 meses en pagarse y no entra en el ranking. El Random Forest de precios
+empeora un poco (R² 0,873 → 0,845) porque sus avisos casi 0 km son muy dispersos.
+
 ---
 
 ## 3. Qué falta
 
 1. Correr `correr_pipeline.bat` para regenerar los notebooks, incluido el Random
    Forest del 06, y actualizar los textos del 06 con las métricas nuevas.
-2. Decidir si se suma el VW Polo (2.8).
+2. ~~Decidir si se suma el VW Polo (2.8).~~ Hecho.
 3. Montecarlo con variables correlacionadas y saltos de devaluación (2.5).
 4. Volver a scrapear con el scraper nuevo para tener `id_publicacion` y `url`.
