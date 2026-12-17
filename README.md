@@ -25,7 +25,7 @@ Configurá tu escenario (km diarios, precio de nafta, GNC, seguro) y obtené un 
 - **El GNC pasó de ventaja a condición de viabilidad:** los autos a GNC gastan ~$195.000 ARS/mes en combustible contra $595.000-714.000 de los de nafta. Los 6 primeros puestos son todos GNC; en la simulación de Montecarlo, cinco autos a nafta (Virtus, Versa, 208, Yaris, Corolla) tienen ganancia mediana **negativa**: pierden plata en el escenario típico. Ojo: el GNC es una decisión del conductor, no del modelo de auto. En el dashboard se puede simular instalarle un equipo (USD 1.200) a cualquiera.
 - **El mantenimiento es el costo silencioso:** prorratear cubiertas, frenos y service cuesta $312.000-468.000 ARS/mes según el modelo. Incorporarlo (modelo económico v2, junto con valor residual y seguro/patente proporcionales al valor del auto) bajó la ganancia promedio del análisis ~48%.
 - **El ingreso bruto mensual sigue siendo la variable de mayor impacto** en la sensibilidad (±$233 USD ante ±20%), por encima del tipo de cambio (-$138/+$194) y los km diarios (±$82): el conductor controla su rentabilidad más con sus horas de trabajo que con los costos del auto.
-- **Modelo ML de precios (Random Forest):** predice el precio de mercado con R² 0,87 y MAE ~$1.395 USD, apenas mejor que la regresión lineal baseline (R² 0,86, MAE $1.516). Año y km explican >75% de la importancia. La depreciación a 3 años/+100.000 km se proyecta con un segundo modelo entrenado con autos de todos los años, para no extrapolar fuera de lo que vio.
+- **Modelo ML de precios (Random Forest):** predice el precio de mercado con R² 0,85 y MAE ~$1.541 USD, apenas mejor que la regresión lineal baseline (R² 0,84, MAE $1.625). Año y km explican >75% de la importancia. La depreciación a 3 años/+100.000 km se proyecta con un segundo modelo entrenado con autos de todos los años, para no extrapolar fuera de lo que vio.
 - **El Toyota Corolla es el peor negocio del análisis:** su precio de entrada (~$22.600 USD) genera amortización, seguro y patente imposibles de cubrir — opera a pérdida (-$151 USD/mes) y, como es el más caro, es el que más dólares tiene para perder en depreciación.
 
 ---
@@ -40,7 +40,7 @@ Configurá tu escenario (km diarios, precio de nafta, GNC, seguro) y obtené un 
 
 ![Distribuciones Montecarlo](reports/figures/03_montecarlo_distribuciones.png)
 
-**Modelo ML de predicción de precios** — precio predicho vs real en el test set (Random Forest, R² 0,87):
+**Modelo ML de predicción de precios** — precio predicho vs real en el test set (Random Forest, R² 0,85):
 
 ![Predicho vs real](reports/figures/06_pred_vs_real.png)
 
@@ -54,8 +54,8 @@ seguro/patente proporcionales al valor del auto y simulación de escenarios
 macroeconómicos. Incluye una capa de Machine Learning que predice precios de
 mercado, detecta oportunidades de compra y proyecta depreciación.
 
-El análisis cubre **15 modelos de autos** elegibles para Cabify (año ≥ 2016),
-**2.319 publicaciones reales de MercadoLibre** post-limpieza y **10.000
+El análisis cubre **16 modelos de autos** elegibles para Cabify (año ≥ 2016),
+**2.534 publicaciones reales de MercadoLibre** post-limpieza y **10.000
 escenarios simulados** por modelo mediante Montecarlo.
 
 ---
@@ -81,8 +81,8 @@ escenarios simulados** por modelo mediante Montecarlo.
 
 - **Fuente:** MercadoLibre Argentina — sección autos usados
 - **Período de scraping:** 1er mitad de 2026 (última actualización: julio 2026)
-- **Registros:** 3.780 publicaciones scrapeadas → **2.319 elegibles** tras sacar duplicados y anticipos de planes de ahorro, filtro regulatorio (año ≥ 2016) y limpieza de outliers
-- **Modelos analizados:** 15 (se excluyó el VW Polo: la mayoría de sus avisos son 0 km y casi no se usa como auto de aplicación)
+- **Registros:** 3.780 publicaciones scrapeadas → **2.534 elegibles** tras sacar duplicados y anticipos de planes de ahorro, filtro regulatorio (año ≥ 2016) y limpieza de outliers
+- **Modelos analizados:** 16. El VW Polo se sumó en diciembre de 2026: la mayoría de sus avisos son 0 km y no recupera la inversión a tiempo (~$99 USD/mes)
 - **Tipo de cambio:** $1.500 ARS/USD fijo en los notebooks (el blue con el que se armó el dataset); el dashboard usa el blue del día de dolarhoy.com
 
 ---
