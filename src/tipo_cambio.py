@@ -2,6 +2,7 @@ import requests
 from bs4 import BeautifulSoup
 
 TIPO_CAMBIO_REFERENCIA = 1500.0
+TIPO_CAMBIO_AVISOS = 1420.0
 RANGO_PLAUSIBLE = (100.0, 100_000.0)
 
 
