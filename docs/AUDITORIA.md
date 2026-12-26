@@ -122,7 +122,7 @@ lugar del payback.
   la celda de limitaciones del notebook 04).
 - El notebook 04 usa dólar fijo de $1.420 y el 05 usa el del día, así que los P50
   de uno y otro no coinciden. **Hecho:** todos los notebooks usan
-  `TIPO_CAMBIO_REFERENCIA` = $1.500, el blue con el que se armó el dataset. Así dan
+  `TIPO_CAMBIO_REFERENCIA` = $1.500, el blue de julio, cuando se procesaron los datos. Así dan
   siempre lo mismo. El dashboard sigue usando el del día.
 - Mejora de fondo: sortear nafta, GNC, ingreso y dólar **correlacionados**
   (descomposición de Cholesky) y agregar saltos de devaluación con una probabilidad
@@ -165,6 +165,25 @@ falta de datos. Ya corregí el texto; queda decidir si se suma o no.
 **Hecho (diciembre 2026):** se sumó. Con 215 publicaciones elegibles gana ~$99 USD/mes,
 tardaría 177 meses en pagarse y no entra en el ranking. El Random Forest de precios
 empeora un poco (R² 0,873 → 0,845) porque sus avisos casi 0 km son muy dispersos.
+
+### 2.9 Fecha del dólar y fecha de los precios
+
+Los avisos se bajaron en mayo de 2026, con el blue en ~$1.420, y se pasaron a dólares
+con el de julio ($1.500). El 79% de los avisos está en pesos, así que esos precios en
+USD quedan ~6% más bajos que con el dólar de mayo. **Hecho:** el README y el dashboard
+lo aclaran. Cambiar el valor mueve todos los resultados, así que queda para decidir.
+
+### 2.10 El score del dashboard no usaba la misma escala que el notebook 05
+
+El notebook 05 normaliza cada dimensión de 0 a 100 entre los 16 autos y después saca
+los que no recuperan a tiempo. El dashboard sacaba primero y normalizaba entre los que
+quedaban: el peor de los cuatro recibía 0, y el puntaje cambiaba al destildar el filtro.
+Con el dólar a $1.500, el Maximizador daba Prisma en el dashboard y Gol en el notebook.
+
+**Hecho:** el dashboard normaliza entre los 16 y ahora también da Gol. Los puntajes no
+son idénticos porque el dashboard no simula: usa la ganancia calculada en vez de la
+mediana del Montecarlo, y no tiene resiliencia ni estabilidad. En el Conservador, Gol
+y Prisma quedan empatados (71,2), así que el dólar del día puede dar vuelta el orden.
 
 ---
 

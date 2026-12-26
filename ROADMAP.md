@@ -36,8 +36,8 @@ de tres reviews técnicas independientes (mayo 2026). Última actualización: di
 |---|---|---|---|
 | 11 | Sacar __pycache__ del repo | 10 min | ✅ Completado |
 | 12 | Eliminar CSVs intermedios de data/processed/ | 10 min | ✅ Completado |
-| 13 | Consistencia scoring notebook 05 vs dashboard | 1h | ✅ Completado: misma fórmula, diccionarios, seguro, filtro de habilitación y dimensiones de rendimiento y habilitación (el dashboard no tiene P10, así que no usa resiliencia ni estabilidad) |
-| 14 | Screenshots del dashboard en el README | 20 min | ⏳ Pendiente (se embebieron figuras del análisis como alternativa) |
+| 13 | Consistencia scoring notebook 05 vs dashboard | 1h | ✅ Completado: misma fórmula, diccionarios, seguro, filtro de habilitación y dimensiones de rendimiento y habilitación (el dashboard no tiene P10, así que no usa resiliencia ni estabilidad). Desde diciembre también la misma escala: normaliza entre los 16 autos antes de filtrar |
+| 14 | Screenshots del dashboard en el README | 20 min | ✅ Completado |
 | 15 | Actualizar fechas y estructura en README | 10 min | ✅ Completado |
 | 16 | GitHub Actions para automatizar scraping | 5hs | ⏳ Pendiente |
 

@@ -32,6 +32,10 @@ Configurá tu escenario (km diarios, precio de nafta, GNC, seguro) y obtené un 
 
 ## 📸 Vista del análisis
 
+**Dashboard** — captura del 26/12/2026, con el dólar a $1.655; los números cambian con el dólar del día:
+
+![Dashboard](reports/figures/08_dashboard.png)
+
 **Ranking de rentabilidad (modelo v2)** — ganancia neta mensual y payback por modelo; los autos con GNC dominan y dos quedan a pérdida:
 
 ![Ranking de rentabilidad](reports/figures/02_ranking_rentabilidad.png)
@@ -80,10 +84,11 @@ escenarios simulados** por modelo mediante Montecarlo.
 ## 📊 Datos
 
 - **Fuente:** MercadoLibre Argentina — sección autos usados
-- **Período de scraping:** 1er mitad de 2026 (última actualización: julio 2026)
+- **Fecha de los precios:** avisos bajados en mayo de 2026. En julio se rehízo la limpieza, no el scraping
 - **Registros:** 3.780 publicaciones scrapeadas → **2.534 elegibles** tras sacar duplicados y anticipos de planes de ahorro, filtro regulatorio (año ≥ 2016) y limpieza de outliers
 - **Modelos analizados:** 16. El VW Polo se sumó en diciembre de 2026: la mayoría de sus avisos son 0 km y no recupera la inversión a tiempo (~$99 USD/mes)
-- **Tipo de cambio:** $1.500 ARS/USD fijo en los notebooks (el blue con el que se armó el dataset); el dashboard usa el blue del día de dolarhoy.com
+- **Tipo de cambio:** $1.500 ARS/USD fijo en los notebooks, el blue de julio de 2026, cuando se procesaron los datos. En mayo, cuando se bajaron los avisos, estaba en ~$1.420. El 79% de los avisos está en pesos: con el dólar de mayo, su precio en USD daría ~6% más alto
+- **Por qué el dashboard da otros números:** usa los mismos precios en USD, pero calcula ingresos y costos con el blue del día (dolarhoy.com). Si el dólar sube y el ingreso en pesos no, la ganancia en USD baja
 
 ---
 
@@ -103,7 +108,7 @@ Los valores por defecto de `src/modelo.py`. En el dashboard se pueden cambiar.
 | Vida útil | 300.000 km | Kilometraje antes de renovar el auto |
 | Valor residual | 35% del precio de compra | Lo que conserva un auto con 300.000 km; la amortización solo cubre la pérdida de valor |
 | Mantenimiento | $80 a $120 ARS por km según el modelo | Cubiertas, frenos, aceite, service, embrague y distribución; los Peugeot y los turbo tienen repuestos más caros |
-| Tipo de cambio | $1.500 ARS/USD fijo en los notebooks; en el dashboard, el dólar blue del día de dolarhoy.com | Es el blue con el que se armó el dataset. Fijarlo hace que los notebooks den siempre lo mismo |
+| Tipo de cambio | $1.500 ARS/USD fijo en los notebooks; en el dashboard, el dólar blue del día de dolarhoy.com | Es el blue de julio de 2026, cuando se procesaron los datos. Fijarlo hace que los notebooks den siempre lo mismo |
 
 ---
 
