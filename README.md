@@ -20,12 +20,12 @@ Configurá tu escenario (km diarios, precio de nafta, GNC, seguro) y obtené un 
 
 ## 🏆 Hallazgos principales
 
-- **Solo cuatro autos recuperan la inversión antes de quedar fuera de Cabify:** Chevrolet Prisma, VW Gol, Renault Logan y Fiat Cronos, los cuatro con GNC. El **VW Gol** y el **Chevrolet Prisma** son los más robustos: ganan ~$561 y ~$570 USD/mes, cuestan ~$11.400 y ~$9.900 USD y recuperan lo invertido en menos de dos años.
-- **El auto que más gana por mes ya no puede trabajar:** el Fiat Siena con GNC gana ~$626 USD/mes y es el más barato (~$8.650 USD), pero su año mediano es 2016 y Cabify/GCBA exigen antigüedad máxima de 10 años. Al sumar los años de habilitación que le quedan a cada auto, el Siena y el VW Voyage salen del ranking: un auto barato porque es viejo puede no tener tiempo de devolver lo que costó.
+- **Solo cuatro autos recuperan la inversión antes de quedar fuera de Cabify:** Chevrolet Prisma, VW Gol, Renault Logan y Fiat Cronos, los cuatro con GNC. El **VW Gol** y el **Chevrolet Prisma** son los más robustos: ganan ~$561 y ~$570 USD/mes con los valores por defecto (en Montecarlo, P10 a P90: $61 a $815 y $61 a $832), cuestan ~$11.400 y ~$9.900 USD y recuperan lo invertido en menos de dos años.
+- **El auto que más gana por mes ya no puede trabajar:** el Fiat Siena con GNC gana ~$626 USD/mes con los valores por defecto (en Montecarlo, mediana $532 y rango P10 a P90 de **$125 a $891**) y es el más barato (~$8.650 USD), pero su año mediano es 2016 y Cabify/GCBA exigen antigüedad máxima de 10 años. Al sumar los años de habilitación que le quedan a cada auto, el Siena y el VW Voyage salen del ranking: un auto barato porque es viejo puede no tener tiempo de devolver lo que costó.
 - **El GNC pasó de ventaja a condición de viabilidad:** los autos a GNC gastan ~$195.000 ARS/mes en combustible contra $595.000-714.000 de los de nafta. Los 6 primeros puestos son todos GNC; en la simulación de Montecarlo, cinco autos a nafta (Virtus, Versa, 208, Yaris, Corolla) tienen ganancia mediana **negativa**: pierden plata en el escenario típico. Ojo: el GNC es una decisión del conductor, no del modelo de auto. En el dashboard se puede simular instalarle un equipo (USD 1.200) a cualquiera.
 - **El mantenimiento es el costo silencioso:** prorratear cubiertas, frenos y service cuesta $312.000-468.000 ARS/mes según el modelo. Incorporarlo (modelo económico v2, junto con valor residual y seguro/patente proporcionales al valor del auto) bajó la ganancia promedio del análisis ~48%.
 - **El ingreso bruto mensual sigue siendo la variable de mayor impacto** en la sensibilidad (±$233 USD ante ±20%), por encima del tipo de cambio (-$138/+$194) y los km diarios (±$82): el conductor controla su rentabilidad más con sus horas de trabajo que con los costos del auto.
-- **Modelo ML de precios (Random Forest):** predice el precio de mercado con R² 0,85 y MAE ~$1.541 USD, apenas mejor que la regresión lineal baseline (R² 0,84, MAE $1.625). Año y km explican >75% de la importancia. La depreciación a 3 años/+100.000 km se proyecta con un segundo modelo entrenado con autos de todos los años, para no extrapolar fuera de lo que vio.
+- **Modelo ML de precios (Random Forest):** con un split aleatorio predice el precio con R² 0,85 y MAE ~$1.541 USD, apenas mejor que la regresión lineal baseline (R² 0,84, MAE $1.625). Esa cifra es optimista: hay avisos casi idénticos que caen a los dos lados del split. Con **validación cruzada agrupada por modelo y año** (cada combinación entera en train o en test) el Random Forest baja a **R² 0,78 ± 0,05** (MAE $1.787) y la regresión lineal queda mejor (R² 0,81 ± 0,05, MAE $1.686): el bosque sirve para comparar avisos de modelos y años que ya vio, no para tasar una combinación nueva. Año y km explican >75% de la importancia. La depreciación a 3 años/+100.000 km se proyecta con un segundo modelo entrenado con autos de todos los años, para no extrapolar fuera de lo que vio.
 - **El Toyota Corolla es el peor negocio del análisis:** su precio de entrada (~$22.600 USD) genera amortización, seguro y patente imposibles de cubrir — opera a pérdida (-$151 USD/mes) y, como es el más caro, es el que más dólares tiene para perder en depreciación.
 
 ---
@@ -40,7 +40,7 @@ Configurá tu escenario (km diarios, precio de nafta, GNC, seguro) y obtené un 
 
 ![Distribuciones Montecarlo](reports/figures/03_montecarlo_distribuciones.png)
 
-**Modelo ML de predicción de precios** — precio predicho vs real en el test set (Random Forest, R² 0,85):
+**Modelo ML de predicción de precios** — precio predicho vs real en el test set (Random Forest, R² 0,85 con split aleatorio; 0,78 con validación agrupada):
 
 ![Predicho vs real](reports/figures/06_pred_vs_real.png)
 
