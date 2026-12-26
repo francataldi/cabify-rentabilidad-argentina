@@ -59,7 +59,13 @@ precios_comb = get_precios_combustible_cached()
 PRECIO_NAFTA_AUTO = precios_comb["nafta_super"]
 PRECIO_GNC_AUTO = precios_comb["gnc"]
 
-st.caption(f"💱 Dólar blue: ${TIPO_CAMBIO:,.0f} ARS | ⛽ Nafta Súper CABA: ${PRECIO_NAFTA_AUTO:,.0f} ARS/litro — actualizados automáticamente")
+st.caption(
+    f"💱 Dólar blue: \\${TIPO_CAMBIO:,.0f} ARS | ⛽ Nafta Súper CABA: \\${PRECIO_NAFTA_AUTO:,.0f} ARS/litro — actualizados automáticamente"
+)
+st.caption(
+    "📅 Los precios de los autos son de avisos de mayo de 2026, pasados a dólares a \\$1.500 (el blue de julio de 2026). "
+    "No se actualizan con el dólar del día."
+)
 
 
 @st.cache_data
@@ -186,11 +192,11 @@ if solo_recuperan:
     else:
         df_pos = a_tiempo.copy()
 
-scores = pd.DataFrame(index=df_pos.index)
-scores["rentabilidad"] = minmax(df_pos["ganancia_neta_usd"])
-scores["accesibilidad"] = minmax(-df_pos["precio_compra_usd"])
-scores["rendimiento"] = minmax(df_pos["ganancia_neta_usd"] / df_pos["precio_compra_usd"])
-scores["habilitacion"] = minmax(df_pos["años_habilitacion"])
+scores = pd.DataFrame(index=df_res.index)
+scores["rentabilidad"] = minmax(df_res["ganancia_neta_usd"])
+scores["accesibilidad"] = minmax(-df_res["precio_compra_usd"])
+scores["rendimiento"] = minmax(df_res["ganancia_neta_usd"] / df_res["precio_compra_usd"])
+scores["habilitacion"] = minmax(df_res["años_habilitacion"])
 
 pesos_perfil = {
     "Maximizador 💰": {"rentabilidad": 0.50, "accesibilidad": 0.05, "rendimiento": 0.25, "habilitacion": 0.20},
