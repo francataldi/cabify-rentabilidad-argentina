@@ -55,6 +55,9 @@ Detalle y números en [`docs/AUDITORIA.md`](docs/AUDITORIA.md).
 | 22 | Montecarlo con variables correlacionadas y saltos de devaluación | 4hs | ⏳ Pendiente |
 | 23 | Depreciación del Random Forest sin extrapolar fuera del rango de años | 3hs | 🔶 Código listo; falta correr el notebook 06 y actualizar sus textos |
 | 24 | Guardar ID y URL del aviso en el scraper | 1h | ✅ Completado (falta volver a scrapear para tenerlos en el CSV) |
+| 25 | Payback sin descontar dos veces el precio del auto | 1h | ✅ Completado |
+| 26 | Resultado principal con los dos escenarios de GNC | 1h | ✅ Completado |
+| 27 | Precios de los avisos con el dólar del mes en que se bajaron | 1h | ✅ Completado |
 
 ---
 
