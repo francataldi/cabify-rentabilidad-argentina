@@ -20,13 +20,15 @@ Configurá tu escenario (km diarios, precio de nafta, GNC, seguro) y obtené un 
 
 ## 🏆 Hallazgos principales
 
-- **Solo cuatro autos recuperan la inversión antes de quedar fuera de Cabify:** Chevrolet Prisma, VW Gol, Renault Logan y Fiat Cronos, los cuatro con GNC. El **VW Gol** y el **Chevrolet Prisma** son los más robustos: ganan ~$561 y ~$570 USD/mes con los valores por defecto (en Montecarlo, P10 a P90: $61 a $815 y $61 a $832), cuestan ~$11.400 y ~$9.900 USD y recuperan lo invertido en menos de dos años.
-- **El auto que más gana por mes ya no puede trabajar:** el Fiat Siena con GNC gana ~$626 USD/mes con los valores por defecto (en Montecarlo, mediana $532 y rango P10 a P90 de **$125 a $891**) y es el más barato (~$8.650 USD), pero su año mediano es 2016 y Cabify/GCBA exigen antigüedad máxima de 10 años. Al sumar los años de habilitación que le quedan a cada auto, el Siena y el VW Voyage salen del ranking: un auto barato porque es viejo puede no tener tiempo de devolver lo que costó.
-- **El GNC pasó de ventaja a condición de viabilidad:** los autos a GNC gastan ~$195.000 ARS/mes en combustible contra $595.000-714.000 de los de nafta. Los 6 primeros puestos son todos GNC; en la simulación de Montecarlo, cinco autos a nafta (Virtus, Versa, 208, Yaris, Corolla) tienen ganancia mediana **negativa**: pierden plata en el escenario típico. Ojo: el GNC es una decisión del conductor, no del modelo de auto. En el dashboard se puede simular instalarle un equipo (USD 1.200) a cualquiera.
+- **Como vienen, solo cuatro autos recuperan la inversión con margen antes de quedar fuera de Cabify; con un equipo de GNC, doce.** Los cuatro son Chevrolet Prisma, VW Gol, Renault Logan y Fiat Cronos, y los cuatro suelen venir con GNC. Si a los otros se les instala el equipo (USD 1.200) se suman Ford Ka, Etios, Versa, Virtus, Onix Plus, Polo, 208 y Yaris. Los dos resultados se sostienen en Montecarlo.
+- **Con los valores por defecto la cuenta da siete, pero tres son frágiles:** el Onix Plus, el Polo y el 208 sin GNC ganan entre $42 y $94 USD/mes, tardarían de 72 a 94 meses en pagarse y llegarían con más de 300.000 km, la vida útil que supone el modelo. En la simulación su ganancia mediana es negativa.
+- **El VW Gol y el Chevrolet Prisma son los más robustos:** ganan ~$545 y ~$557 USD/mes con los valores por defecto (en Montecarlo, P10 a P90: $46 a $800 y $48 a $818), cuestan ~$12.100 y ~$10.500 USD y recuperan lo invertido en menos de dos años.
+- **El auto que más gana por mes ya no puede trabajar:** el Fiat Siena con GNC gana ~$616 USD/mes con los valores por defecto (en Montecarlo, mediana $522 y rango P10 a P90 de **$115 a $882**) y es el más barato (~$9.090 USD), pero su año mediano es 2016 y Cabify/GCBA exigen antigüedad máxima de 10 años. Al sumar los años de habilitación que le quedan a cada auto, el Siena y el VW Voyage salen del ranking: un auto barato porque es viejo puede no tener tiempo de devolver lo que costó.
+- **El GNC pasó de ventaja a condición de viabilidad:** los autos a GNC gastan ~$195.000 ARS/mes en combustible contra $595.000-714.000 de los de nafta. Los 6 primeros puestos son todos GNC; en la simulación de Montecarlo, siete autos a nafta (Onix Plus, Virtus, Polo, Versa, 208, Yaris, Corolla) tienen ganancia mediana **negativa**: pierden plata en el escenario típico. Ojo: el GNC es una decisión del conductor, no del modelo de auto. Qué modelos "suelen venir" con equipo es un supuesto: solo 5 de 2.532 avisos lo dicen en el título. Si el auto no lo trae, hay que sumarle los USD 1.200; en el dashboard se puede simular.
 - **El mantenimiento es el costo silencioso:** prorratear cubiertas, frenos y service cuesta $312.000-468.000 ARS/mes según el modelo. Incorporarlo (modelo económico v2, junto con valor residual y seguro/patente proporcionales al valor del auto) bajó la ganancia promedio del análisis ~48%.
-- **El ingreso bruto mensual sigue siendo la variable de mayor impacto** en la sensibilidad (±$233 USD ante ±20%), por encima del tipo de cambio (-$138/+$194) y los km diarios (±$82): el conductor controla su rentabilidad más con sus horas de trabajo que con los costos del auto.
-- **Modelo ML de precios (Random Forest):** con un split aleatorio predice el precio con R² 0,85 y MAE ~$1.541 USD, apenas mejor que la regresión lineal baseline (R² 0,84, MAE $1.625). Esa cifra es optimista: hay avisos casi idénticos que caen a los dos lados del split. Con **validación cruzada agrupada por modelo y año** (cada combinación entera en train o en test) el Random Forest baja a **R² 0,78 ± 0,05** (MAE $1.787) y la regresión lineal queda mejor (R² 0,81 ± 0,05, MAE $1.686): el bosque sirve para comparar avisos de modelos y años que ya vio, no para tasar una combinación nueva. Año y km explican >75% de la importancia. La depreciación a 3 años/+100.000 km se proyecta con un segundo modelo entrenado con autos de todos los años, para no extrapolar fuera de lo que vio.
-- **El Toyota Corolla es el peor negocio del análisis:** su precio de entrada (~$22.600 USD) genera amortización, seguro y patente imposibles de cubrir — opera a pérdida (-$151 USD/mes) y, como es el más caro, es el que más dólares tiene para perder en depreciación.
+- **El ingreso bruto mensual sigue siendo la variable de mayor impacto** en la sensibilidad (±$233 USD ante ±20%), por encima del tipo de cambio (-$138/+$200) y los km diarios (±$83): el conductor controla su rentabilidad más con sus horas de trabajo que con los costos del auto.
+- **Modelo ML de precios (Random Forest):** con un split aleatorio predice el precio con R² 0,855 y MAE ~$1.523 USD, apenas mejor que la regresión lineal baseline (R² 0,850, MAE $1.631). Esa cifra es optimista: hay avisos casi idénticos que caen a los dos lados del split. Con **validación cruzada agrupada por modelo y año** (cada combinación entera en train o en test) el Random Forest baja a **R² 0,77 ± 0,09** (MAE $1.834) y la regresión lineal queda mejor (R² 0,82 ± 0,05, MAE $1.709): el bosque sirve para comparar avisos de modelos y años que ya vio, no para tasar una combinación nueva. Año y km explican >75% de la importancia. La depreciación a 3 años/+100.000 km se proyecta con un segundo modelo entrenado con autos de todos los años, para no extrapolar fuera de lo que vio.
+- **El Toyota Corolla es el peor negocio del análisis:** su precio de entrada (~$23.900 USD) genera amortización, seguro y patente imposibles de cubrir — opera a pérdida (-$181 USD/mes) y, como es el más caro, es el que más dólares tiene para perder en depreciación.
 
 ---
 
@@ -44,7 +46,7 @@ Configurá tu escenario (km diarios, precio de nafta, GNC, seguro) y obtené un 
 
 ![Distribuciones Montecarlo](reports/figures/03_montecarlo_distribuciones.png)
 
-**Modelo ML de predicción de precios** — precio predicho vs real en el test set (Random Forest, R² 0,85 con split aleatorio; 0,78 con validación agrupada):
+**Modelo ML de predicción de precios** — precio predicho vs real en el test set (Random Forest, R² 0,855 con split aleatorio; 0,77 con validación agrupada):
 
 ![Predicho vs real](reports/figures/06_pred_vs_real.png)
 
@@ -59,7 +61,7 @@ macroeconómicos. Incluye una capa de Machine Learning que predice precios de
 mercado, detecta oportunidades de compra y proyecta depreciación.
 
 El análisis cubre **16 modelos de autos** elegibles para Cabify (año ≥ 2016),
-**2.534 publicaciones reales de MercadoLibre** post-limpieza y **10.000
+**2.532 publicaciones reales de MercadoLibre** post-limpieza y **10.000
 escenarios simulados** por modelo mediante Montecarlo.
 
 ---
@@ -85,9 +87,9 @@ escenarios simulados** por modelo mediante Montecarlo.
 
 - **Fuente:** MercadoLibre Argentina — sección autos usados
 - **Fecha de los precios:** avisos bajados en mayo de 2026. En julio se rehízo la limpieza, no el scraping
-- **Registros:** 3.780 publicaciones scrapeadas → **2.534 elegibles** tras sacar duplicados y anticipos de planes de ahorro, filtro regulatorio (año ≥ 2016) y limpieza de outliers
-- **Modelos analizados:** 16. El VW Polo se sumó en diciembre de 2026: la mayoría de sus avisos son 0 km y no recupera la inversión a tiempo (~$99 USD/mes)
-- **Tipo de cambio:** $1.500 ARS/USD fijo en los notebooks, el blue de julio de 2026, cuando se procesaron los datos. En mayo, cuando se bajaron los avisos, estaba en ~$1.420. El 79% de los avisos está en pesos: con el dólar de mayo, su precio en USD daría ~6% más alto
+- **Registros:** 3.780 publicaciones scrapeadas → **2.532 elegibles** tras sacar duplicados y anticipos de planes de ahorro, filtro regulatorio (año ≥ 2016) y limpieza de outliers
+- **Modelos analizados:** 16. El VW Polo se sumó en diciembre de 2026: la mayoría de sus avisos son 0 km y, sin GNC, deja apenas ~$76 USD/mes
+- **Tipo de cambio:** los precios de los avisos en pesos (el 79%) se pasan a dólares a $1.420, el blue de mayo de 2026, cuando se bajaron. Los ingresos y costos de los notebooks usan $1.500, el blue de julio
 - **Por qué el dashboard da otros números:** usa los mismos precios en USD, pero calcula ingresos y costos con el blue del día (dolarhoy.com). Si el dólar sube y el ingreso en pesos no, la ganancia en USD baja
 
 ---
@@ -108,7 +110,9 @@ Los valores por defecto de `src/modelo.py`. En el dashboard se pueden cambiar.
 | Vida útil | 300.000 km | Kilometraje antes de renovar el auto |
 | Valor residual | 35% del precio de compra | Lo que conserva un auto con 300.000 km; la amortización solo cubre la pérdida de valor |
 | Mantenimiento | $80 a $120 ARS por km según el modelo | Cubiertas, frenos, aceite, service, embrague y distribución; los Peugeot y los turbo tienen repuestos más caros |
-| Tipo de cambio | $1.500 ARS/USD fijo en los notebooks; en el dashboard, el dólar blue del día de dolarhoy.com | Es el blue de julio de 2026, cuando se procesaron los datos. Fijarlo hace que los notebooks den siempre lo mismo |
+| Payback | Precio de compra ÷ (ganancia neta + amortización) | La amortización es desgaste, no un pago: restarla también acá descontaría dos veces el precio del auto |
+| Equipo de GNC | USD 1.200, solo para los modelos que no suelen traerlo | Estimación |
+| Tipo de cambio | $1.420 ARS/USD para los precios de los avisos; $1.500 para ingresos y costos en los notebooks y el dólar blue del día de dolarhoy.com en el dashboard | Blue de mayo de 2026 (cuando se bajaron los avisos) y de julio (cuando se procesaron). Fijarlo hace que los notebooks den siempre lo mismo |
 
 ---
 

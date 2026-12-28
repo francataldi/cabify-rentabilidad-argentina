@@ -49,6 +49,13 @@ def test_el_seguro_elegido_en_el_dashboard_manda():
     assert r["seguro_mensual_ars"] == 99_000
 
 
+def test_el_payback_no_descuenta_el_desgaste_del_auto():
+    r = calcular_rentabilidad(10000, 7.0, True, TC, 80)
+    flujo = r["ganancia_neta_ars"] + r["amortizacion_mensual_ars"]
+    assert r["flujo_caja_usd"] == pytest.approx(flujo / TC)
+    assert r["payback_meses"] == pytest.approx(10000 * TC / flujo)
+
+
 def test_sin_ganancia_el_payback_es_infinito():
     r = calcular_rentabilidad(200_000, 12.0, False, TC, 200)
     assert r["ganancia_neta_ars"] < 0

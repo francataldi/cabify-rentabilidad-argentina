@@ -171,7 +171,11 @@ empeora un poco (R² 0,873 → 0,845) porque sus avisos casi 0 km son muy disper
 Los avisos se bajaron en mayo de 2026, con el blue en ~$1.420, y se pasaron a dólares
 con el de julio ($1.500). El 79% de los avisos está en pesos, así que esos precios en
 USD quedan ~6% más bajos que con el dólar de mayo. **Hecho:** el README y el dashboard
-lo aclaran. Cambiar el valor mueve todos los resultados, así que queda para decidir.
+lo aclaran.
+
+**Hecho después:** los avisos se pasan a dólares con `TIPO_CAMBIO_AVISOS` = $1.420. Los
+precios medianos suben ~5%, el Siena baja de $626 a $616 USD/mes y el grupo que
+recupera a tiempo no cambia. Ingresos y costos siguen a $1.500.
 
 ### 2.10 El score del dashboard no usaba la misma escala que el notebook 05
 
@@ -184,6 +188,25 @@ Con el dólar a $1.500, el Maximizador daba Prisma en el dashboard y Gol en el n
 son idénticos porque el dashboard no simula: usa la ganancia calculada en vez de la
 mediana del Montecarlo, y no tiene resiliencia ni estabilidad. En el Conservador, Gol
 y Prisma quedan empatados (71,2), así que el dólar del día puede dar vuelta el orden.
+
+### 2.11 El payback descontaba dos veces el precio del auto
+
+El payback era precio / ganancia neta, y la ganancia neta ya resta la amortización, que es
+el mismo precio repartido por km. **Hecho:** ahora es precio / (ganancia neta +
+amortización). Si el auto pierde plata sigue siendo infinito.
+
+Con los valores por defecto pasan de 4 a 7 los que recuperan a tiempo: se suman Onix Plus,
+Polo y 208. Son frágiles: ganan menos de $100 USD/mes, llegarían con más de 300.000 km y
+en el Montecarlo del notebook 05 su ganancia mediana es negativa, así que ahí siguen
+siendo 4.
+
+### 2.12 Los dos escenarios de GNC
+
+El 2.3 dejó el GNC como opción del dashboard, pero el resultado principal seguía dándoles
+el equipo gratis a cinco modelos y nada a los otros once. **Hecho:** los notebooks 03 y 05,
+el dashboard y el README muestran los dos escenarios: como vienen y con el equipo de
+USD 1.200 instalado. Con equipo recuperan 12 de 16, también en el Montecarlo. Cobrarles el
+equipo a los cinco que suelen traerlo no cambia la lista.
 
 ---
 

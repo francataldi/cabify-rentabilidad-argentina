@@ -120,9 +120,10 @@ def calcular_rentabilidad(precio_compra_usd, consumo_l_100km, tiene_gnc, tipo_ca
 
     ganancia_neta_ars = ingreso_neto_cabify - costos_totales
     ganancia_neta_usd = ganancia_neta_ars / tipo_cambio
+    flujo_caja_ars = ganancia_neta_ars + amortizacion_mensual
 
     with np.errstate(divide="ignore", invalid="ignore"):
-        payback_meses = np.where(ganancia_neta_ars > 0, precio_compra_ars / ganancia_neta_ars, np.inf)
+        payback_meses = np.where(ganancia_neta_ars > 0, precio_compra_ars / flujo_caja_ars, np.inf)
 
     resultado = {
         "precio_compra_usd": precio_compra_usd,
@@ -136,6 +137,7 @@ def calcular_rentabilidad(precio_compra_usd, consumo_l_100km, tiene_gnc, tipo_ca
         "costos_totales_ars": costos_totales,
         "ganancia_neta_ars": ganancia_neta_ars,
         "ganancia_neta_usd": ganancia_neta_usd,
+        "flujo_caja_usd": flujo_caja_ars / tipo_cambio,
         "payback_meses": payback_meses,
         "km_mensuales": km_mensuales,
     }

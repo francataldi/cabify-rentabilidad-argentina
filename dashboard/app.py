@@ -63,7 +63,7 @@ st.caption(
     f"💱 Dólar blue: \\${TIPO_CAMBIO:,.0f} ARS | ⛽ Nafta Súper CABA: \\${PRECIO_NAFTA_AUTO:,.0f} ARS/litro — actualizados automáticamente"
 )
 st.caption(
-    "📅 Los precios de los autos son de avisos de mayo de 2026, pasados a dólares a \\$1.500 (el blue de julio de 2026). "
+    "📅 Los precios de los autos son de avisos de mayo de 2026, pasados a dólares a \\$1.420 (el blue de ese mes). "
     "No se actualizan con el dólar del día."
 )
 
@@ -145,26 +145,31 @@ p["precio_gnc_ars_m3"] = precio_gnc
 if seguro is not None:
     p["seguro_mensual_ars"] = seguro
 
+
+def calcular_autos(con_equipo_gnc):
+    resultados = []
+    for modelo in consumo_por_modelo:
+        equipo = COSTO_EQUIPO_GNC_USD if con_equipo_gnc and not tiene_gnc[modelo] else 0
+        r = calcular_rentabilidad(
+            precio_compra_usd=precio_mediano[modelo] + equipo,
+            consumo_l_100km=consumo_por_modelo[modelo],
+            tiene_gnc=tiene_gnc[modelo] or con_equipo_gnc,
+            tipo_cambio=TIPO_CAMBIO,
+            costo_mantenimiento_km=MANTENIMIENTO_POR_KM_ARS[modelo],
+            parametros=p,
+        )
+        r["modelo"] = modelo
+        r["tiene_gnc"] = tiene_gnc[modelo] or con_equipo_gnc
+        r["años_habilitacion"] = int(años_habilitacion[modelo])
+        r["recupera_a_tiempo"] = r["payback_meses"] <= r["años_habilitacion"] * 12
+        resultados.append(r)
+    return pd.DataFrame(resultados).set_index("modelo")
+
+
 usa_gnc = {m: tiene_gnc[m] or instalar_gnc for m in consumo_por_modelo}
-precio_compra = {m: precio_mediano[m] + (COSTO_EQUIPO_GNC_USD if usa_gnc[m] and not tiene_gnc[m] else 0) for m in consumo_por_modelo}
-
-resultados = []
-for modelo in consumo_por_modelo:
-    r = calcular_rentabilidad(
-        precio_compra_usd=precio_compra[modelo],
-        consumo_l_100km=consumo_por_modelo[modelo],
-        tiene_gnc=usa_gnc[modelo],
-        tipo_cambio=TIPO_CAMBIO,
-        costo_mantenimiento_km=MANTENIMIENTO_POR_KM_ARS[modelo],
-        parametros=p,
-    )
-    r["modelo"] = modelo
-    r["tiene_gnc"] = usa_gnc[modelo]
-    r["años_habilitacion"] = int(años_habilitacion[modelo])
-    resultados.append(r)
-
-df_res = pd.DataFrame(resultados).set_index("modelo")
-df_res["recupera_a_tiempo"] = df_res["payback_meses"] <= df_res["años_habilitacion"] * 12
+como_vienen = calcular_autos(False)
+con_gnc = calcular_autos(True)
+df_res = con_gnc if instalar_gnc else como_vienen
 
 hay_ganancia_positiva = (df_res["ganancia_neta_usd"] > 0).any()
 
@@ -214,6 +219,10 @@ col1, col2, col3 = st.columns(3)
 col1.metric("🏆 Mejor auto para tu perfil", mejor)
 col2.metric("💵 Ganancia mensual", f"${df_pos.loc[mejor, 'ganancia_neta_usd']:,.0f} USD")
 col3.metric("⏱️ Payback", f"{df_pos.loc[mejor, 'payback_meses']:.1f} meses")
+st.caption(
+    f"🔧 Recuperan la inversión a tiempo: **{como_vienen['recupera_a_tiempo'].sum()} de {len(df_res)}** autos como vienen y "
+    f"**{con_gnc['recupera_a_tiempo'].sum()} de {len(df_res)}** si a los que no tienen GNC se les instala el equipo (USD {COSTO_EQUIPO_GNC_USD:,})."
+)
 
 st.divider()
 
