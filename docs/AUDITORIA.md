@@ -16,7 +16,7 @@ scoring → Random Forest → dashboard). Separo dos cosas:
 |---|---|
 | `src/modelo.py` tiene ahora `CONSUMO_L_100KM` y `TIENE_GNC`, y `calcular_rentabilidad` acepta arrays | Los diccionarios estaban copiados en 4 lugares (notebooks 03, 04, 05 y dashboard) y la fórmula reescrita en 3. Ahora hay una sola fuente de verdad. |
 | Montecarlo (04) y scoring (05) llaman a `calcular_rentabilidad` | Verifiqué que con semilla 42 la simulación da exactamente lo mismo (diferencia máxima 7e-13 USD). |
-| `src/tipo_cambio.py` con `get_tipo_cambio()` | Antes había 4 copias del scraping de dolarhoy, y en los notebooks sin manejo de errores: si la página cambiaba, se rompía todo. Ahora cae a un valor de respaldo ($1.500) y avisa. |
+| `src/tipo_cambio.py` con `get_tipo_cambio()` | Antes había 4 copias del scraping de dolarhoy, y en los notebooks sin manejo de errores: si la página cambiaba, se rompía todo. Ahora cae a un valor de respaldo y avisa. |
 | El notebook 02 guarda también `dashboard/precios_autos_procesado.csv` | La copia del dashboard se hacía a mano y estaba desactualizada (le faltaba la columna `tiene_gnc_titulo`). |
 | Dashboard: seguro proporcional por defecto | El slider fijaba $180.000 para todos los autos, distinto del modelo del análisis (1,2% del valor con piso). Ahora es igual al análisis y se puede pisar a mano. |
 | Dashboard: GNC de respaldo $500 | Coincide con `PARAMETROS` y el README (antes era $540). |
@@ -207,6 +207,19 @@ el equipo gratis a cinco modelos y nada a los otros once. **Hecho:** los noteboo
 el dashboard y el README muestran los dos escenarios: como vienen y con el equipo de
 USD 1.200 instalado. Con equipo recuperan 12 de 16, también en el Montecarlo. Cobrarles el
 equipo a los cinco que suelen traerlo no cambia la lista.
+
+### 2.13 El "dólar blue" era el oficial
+
+`get_tipo_cambio()` tomaba el sexto valor de dolarhoy.com por posición, y ese es el dólar
+oficial. Los dos valores fijos ($1.420 y $1.500) también eran del oficial, así que los puntos
+anteriores que los llaman "blue" están mal. **Hecho:** la función busca el bloque "Dólar blue"
+por nombre, y si no está usa el respaldo en vez de otro dólar. Los fijos pasan a ser el blue
+de venta: $1.400 el 9 de mayo (avisos) y $1.530 el 17 de julio (ingresos y costos).
+
+Las ganancias bajan unos USD 20 por mes (Siena de $616 a $596). Como vienen siguen siendo 4
+los que recuperan con margen; en la cuenta directa pasan de 7 a 6 porque sale el Peugeot 208.
+Con equipo de GNC siguen siendo 12, pero dos quedan en el límite: repitiendo el Montecarlo con
+100 semillas, el Ford Ka llega a tiempo en 32 y el Etios en 89. Antes llegaban siempre.
 
 ---
 

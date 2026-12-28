@@ -63,7 +63,7 @@ st.caption(
     f"💱 Dólar blue: \\${TIPO_CAMBIO:,.0f} ARS | ⛽ Nafta Súper CABA: \\${PRECIO_NAFTA_AUTO:,.0f} ARS/litro — actualizados automáticamente"
 )
 st.caption(
-    "📅 Los precios de los autos son de avisos de mayo de 2026, pasados a dólares a \\$1.420 (el blue de ese mes). "
+    "📅 Los precios de los autos son de avisos de mayo de 2026, pasados a dólares a \\$1.400 (el blue de ese mes). "
     "No se actualizan con el dólar del día."
 )
 
