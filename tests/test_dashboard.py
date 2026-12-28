@@ -22,4 +22,4 @@ def test_el_maximizador_da_el_mismo_ganador_que_el_notebook_05(monkeypatch):
 def test_muestra_cuantos_recuperan_como_vienen_y_con_gnc(monkeypatch):
     monkeypatch.setattr(requests, "get", sin_red)
     at = AppTest.from_file("../dashboard/app.py", default_timeout=120).run()
-    assert any("**6 de 16**" in c.value and "**12 de 16**" in c.value for c in at.caption)
+    assert any("**4 de 16**" in c.value and "**12 de 16**" in c.value for c in at.caption)

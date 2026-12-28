@@ -221,6 +221,16 @@ los que recuperan con margen; en la cuenta directa pasan de 7 a 6 porque sale el
 Con equipo de GNC siguen siendo 12, pero dos quedan en el límite: repitiendo el Montecarlo con
 100 semillas, el Ford Ka llega a tiempo en 32 y el Etios en 89. Antes llegaban siempre.
 
+### 2.14 Recuperar a tiempo también depende de los km
+
+"Recupera a tiempo" miraba solo los años de habilitación, y el README aclaraba a mano que
+algunos autos llegarían con más de 300.000 km, la vida útil del modelo. **Hecho:**
+`recupera_a_tiempo()` en `src/modelo.py` exige las dos cosas, y la usan los notebooks 03 y 05
+y el dashboard. Como vienen, la cuenta directa pasa de 6 a 4 (salen Onix Plus y Polo) y
+coincide con la simulación. Con equipo de GNC la cuenta directa sigue en 12, pero la
+simulación del notebook 05 baja a 11: el Yaris se pagaría con unos 304.000 km. Con 100
+semillas, nueve llegan siempre, el Etios en 89, el Ka en 32 y el Yaris en 4.
+
 ---
 
 ## 3. Qué falta

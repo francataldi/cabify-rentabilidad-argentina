@@ -84,6 +84,11 @@ def años_de_habilitacion_restantes(año, año_actual=AÑO_DE_LOS_DATOS, antigue
     return np.maximum(año + antiguedad_maxima - año_actual, 0)
 
 
+def recupera_a_tiempo(payback_meses, años_habilitacion, km_actuales, km_mensuales, vida_util_km=PARAMETROS["vida_util_km"]):
+    km_al_recuperar = km_actuales + payback_meses * km_mensuales
+    return (payback_meses <= años_habilitacion * 12) & (km_al_recuperar <= vida_util_km)
+
+
 def _escalar_si_corresponde(valor):
     if isinstance(valor, (np.ndarray, np.generic)) and np.ndim(valor) == 0:
         return valor.item()

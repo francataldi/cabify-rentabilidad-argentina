@@ -3,7 +3,15 @@ import math
 import numpy as np
 import pytest
 
-from src.modelo import CONSUMO_L_100KM, MANTENIMIENTO_POR_KM_ARS, PARAMETROS, TIENE_GNC, años_de_habilitacion_restantes, calcular_rentabilidad
+from src.modelo import (
+    CONSUMO_L_100KM,
+    MANTENIMIENTO_POR_KM_ARS,
+    PARAMETROS,
+    TIENE_GNC,
+    años_de_habilitacion_restantes,
+    calcular_rentabilidad,
+    recupera_a_tiempo,
+)
 
 TC = 1420.0
 
@@ -99,3 +107,15 @@ def test_años_de_habilitacion_cuenta_hasta_los_10_años_y_no_baja_de_cero():
     assert años_de_habilitacion_restantes(2016, año_actual=2026) == 0
     assert años_de_habilitacion_restantes(2010, año_actual=2026) == 0
     assert list(años_de_habilitacion_restantes(np.array([2018, 2025]), año_actual=2026)) == [2, 9]
+
+
+def test_recupera_a_tiempo_exige_habilitacion_y_vida_util():
+    assert recupera_a_tiempo(20, años_habilitacion=4, km_actuales=100_000, km_mensuales=3_900)
+    assert not recupera_a_tiempo(20, años_habilitacion=1, km_actuales=100_000, km_mensuales=3_900)
+    assert not recupera_a_tiempo(78, años_habilitacion=8, km_actuales=22_000, km_mensuales=3_900)
+    assert not recupera_a_tiempo(math.inf, años_habilitacion=9, km_actuales=0, km_mensuales=3_900)
+
+
+def test_recupera_a_tiempo_acepta_arrays():
+    payback = np.array([20.0, 78.0])
+    assert list(recupera_a_tiempo(payback, np.array([4, 8]), np.array([100_000, 22_000]), 3_900)) == [True, False]

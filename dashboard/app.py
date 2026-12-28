@@ -16,6 +16,7 @@ from src.modelo import (
     TIENE_GNC,
     años_de_habilitacion_restantes,
     calcular_rentabilidad,
+    recupera_a_tiempo,
 )
 from src.precios_combustible import get_precios_combustible
 from src.tipo_cambio import get_tipo_cambio
@@ -121,8 +122,11 @@ st.sidebar.caption(
 )
 instalar_gnc = st.sidebar.checkbox("Instalarle GNC a todos", value=False)
 
-st.sidebar.markdown("**📅 Antigüedad máxima**")
-st.sidebar.caption("Cabify acepta autos de hasta 10 años. Un auto que queda afuera antes de recuperar lo que pagaste no conviene, aunque gane bien por mes.")
+st.sidebar.markdown("**📅 Antigüedad y km máximos**")
+st.sidebar.caption(
+    "Cabify acepta autos de hasta 10 años y el modelo supone una vida útil de 300.000 km. "
+    "Un auto que llega a cualquiera de los dos límites antes de recuperar lo que pagaste no conviene, aunque gane bien por mes."
+)
 solo_recuperan = st.sidebar.checkbox("Rankear solo los que recuperan la inversión a tiempo", value=True)
 
 st.sidebar.divider()
@@ -161,7 +165,7 @@ def calcular_autos(con_equipo_gnc):
         r["modelo"] = modelo
         r["tiene_gnc"] = tiene_gnc[modelo] or con_equipo_gnc
         r["años_habilitacion"] = int(años_habilitacion[modelo])
-        r["recupera_a_tiempo"] = r["payback_meses"] <= r["años_habilitacion"] * 12
+        r["recupera_a_tiempo"] = bool(recupera_a_tiempo(r["payback_meses"], r["años_habilitacion"], km_mediano[modelo], r["km_mensuales"]))
         resultados.append(r)
     return pd.DataFrame(resultados).set_index("modelo")
 
@@ -192,7 +196,7 @@ if solo_recuperan:
     a_tiempo = df_pos[df_pos["recupera_a_tiempo"]]
     if a_tiempo.empty:
         st.warning(
-            "Con estos parámetros ningún auto recupera la inversión antes de quedar fuera de Cabify. Muestro el ranking de todos los que dan ganancia."
+            "Con estos parámetros ningún auto recupera la inversión a tiempo. Muestro el ranking de todos los que dan ganancia."
         )
     else:
         df_pos = a_tiempo.copy()
